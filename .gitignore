@@ -7,3 +7,5 @@ test-results/
 playwright-report/
 .firebase/
 bugprint-docs.zip
+config.js
+eval/capsules/

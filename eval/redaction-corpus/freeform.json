@@ -1,0 +1,14 @@
+{
+  "name": "free text: reporter note, selectors, routes, interpretation",
+  "input": {
+    "reporterNote": "I'm ravi.k@company.co.in, call me on (415) 555-0132. My card 378282246310005 was charged twice.",
+    "failing": { "events": [
+      { "id": "e1", "t": 0, "type": "click", "selectors": { "testid": "send", "role": "button", "name": "Send to ravi.k@company.co.in", "css": "button" } },
+      { "id": "e2", "t": 1, "type": "nav", "route": "/orders/ord_99xk22mm#/receipt" },
+      { "id": "e3", "t": 2, "type": "state", "key": "order", "value": { "id": "ord_99xk22mm", "items": 2, "total": 4699, "shipping": { "name": "Ravi Kumar", "line1": "221B Baker Street" } } }
+    ] },
+    "interpretation": { "steps": ["Open order ord_99xk22mm", "Email receipt to ravi.k@company.co.in"], "failureClass": "unknown", "question": "", "source": "device", "latencyMs": 900 }
+  },
+  "secrets": ["ravi.k@company.co.in", "(415) 555-0132", "378282246310005", "ord_99xk22mm", "Ravi Kumar", "221B Baker Street"],
+  "mustKeep": ["4699", "charged twice"]
+}

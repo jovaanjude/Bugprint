@@ -1,0 +1,14 @@
+{
+  "name": "nested arrays and mixed types",
+  "input": {
+    "failing": { "events": [
+      { "id": "e1", "t": 0, "type": "request", "method": "GET", "path": "/api/team", "requestId": "r1", "queryKeys": ["page"],
+        "resBody": { "members": [
+          { "user_id": "usr_aa11bb22", "fullName": "Meera Iyer", "contact": { "email": "meera@iyer.dev", "tel": "+44 20 7946 0958" } },
+          { "user_id": "usr_cc33dd44", "fullName": "Dev Shah", "contact": { "email": "DEV.SHAH@Example.org", "tel": "+1 202-555-0175" } }
+        ], "notes": ["ping meera@iyer.dev", "token=ghp_16C7e42F292c6912E7710c838347Ae178B4a"] } }
+    ] }
+  },
+  "secrets": ["usr_aa11bb22", "usr_cc33dd44", "Meera Iyer", "Dev Shah", "meera@iyer.dev", "DEV.SHAH@Example.org", "20 7946 0958", "202-555-0175", "ghp_16C7e42F292c6912E7710c838347Ae178B4a"],
+  "mustKeep": ["members", "page"]
+}

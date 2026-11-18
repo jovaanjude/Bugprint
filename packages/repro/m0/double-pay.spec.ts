@@ -21,14 +21,18 @@ const PRODUCTS = {
 };
 
 // Recorded failing run (values as they would appear after redaction: ids are fakes).
+const CART = { items: [{ productId: 1, name: 'Field Notebook', price: 1499, qty: 1 }], count: 1, total: 1499 };
 const FAILING: Recorded[] = [
+  { method: 'POST', path: '/api/session', status: 200, latencyMs: 8, body: { token: 'redacted-secret-1', expiresAt: 0 } },
   { method: 'GET', path: '/api/products', status: 200, latencyMs: 12, body: PRODUCTS },
+  { method: 'POST', path: '/api/cart/items', status: 200, latencyMs: 10, body: CART },
+  { method: 'GET', path: '/api/cart', status: 200, latencyMs: 9, body: CART },
   { method: 'POST', path: '/api/pay', status: 200, latencyMs: 405, body: { orderId: 'ord_00000001', total: 1499, status: 'confirmed' } },
   { method: 'POST', path: '/api/pay', status: 409, latencyMs: 6, body: { error: 'payment_in_progress' } },
 ];
 
 // Recorded successful run of the same flow.
-const BASELINE: Recorded[] = FAILING.slice(0, 2);
+const BASELINE: Recorded[] = FAILING.slice(0, 5);
 
 /** Recorded actions with the gap (ms) since the previous action. */
 type Action = { testid: string; gapMs: number };

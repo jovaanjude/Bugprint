@@ -11,7 +11,13 @@ export type Selectors = {
 type Base = { id: string; /** epoch ms, sub-ms precision */ t: number };
 
 export type ClickEvent = Base & { type: 'click'; selectors: Selectors };
-export type NavEvent = Base & { type: 'nav'; route: string };
+/** `initial` marks the first navigation of a page load; runs are segmented on it. */
+export type NavEvent = Base & { type: 'nav'; route: string; initial?: boolean };
+/** Never the value: only its length and the input type. */
+export type InputEvent = Base & { type: 'input'; selectors: Selectors; inputType: string; valueLength: number };
+export type SubmitEvent = Base & { type: 'submit'; selectors: Selectors };
+export type KeyEvent = Base & { type: 'key'; key: 'Enter'; selectors: Selectors };
+export type LongTaskEvent = Base & { type: 'longtask'; duration: number };
 export type RequestEvent = Base & {
   type: 'request';
   requestId: string;
@@ -40,6 +46,10 @@ export type StateEvent = Base & { type: 'state'; key: string; value: unknown };
 
 export type BugprintEvent =
   | ClickEvent
+  | InputEvent
+  | SubmitEvent
+  | KeyEvent
+  | LongTaskEvent
   | NavEvent
   | RequestEvent
   | MarkEvent
@@ -66,6 +76,14 @@ export function signature(e: BugprintEvent): string {
   switch (e.type) {
     case 'click':
       return `click:${describeTarget(e.selectors)}`;
+    case 'input':
+      return `input:${describeTarget(e.selectors)}`;
+    case 'submit':
+      return `submit:${describeTarget(e.selectors)}`;
+    case 'key':
+      return `key:${e.key}:${describeTarget(e.selectors)}`;
+    case 'longtask':
+      return 'longtask';
     case 'nav':
       return `nav:${e.route}`;
     case 'request':

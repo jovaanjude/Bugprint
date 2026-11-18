@@ -1,0 +1,13 @@
+{
+  "name": "Indian identifiers: Aadhaar, PAN, UPI, mobile",
+  "input": {
+    "failing": { "events": [
+      { "id": "e1", "t": 0, "type": "request", "method": "POST", "path": "/api/kyc", "requestId": "r1", "queryKeys": [],
+        "reqBody": { "aadhaarNumber": "2345 6789 0123", "panCard": "ABCPV1234K", "upiId": "asha@okhdfcbank", "mobile": "9123456780", "dob": "1994-03-17" } },
+      { "id": "e2", "t": 5, "type": "error", "level": "error", "message": "KYC rejected for PAN ABCPV1234K, Aadhaar 2345-6789-0123, contact 9123456780 or asha@okhdfcbank" },
+      { "id": "e3", "t": 6, "type": "error", "level": "error", "message": "Refund to account IBAN DE89370400440532013000 failed" }
+    ] }
+  },
+  "secrets": ["2345 6789 0123", "2345-6789-0123", "ABCPV1234K", "asha@okhdfcbank", "9123456780", "1994-03-17", "DE89370400440532013000"],
+  "mustKeep": ["KYC rejected"]
+}

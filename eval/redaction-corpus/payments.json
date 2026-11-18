@@ -1,0 +1,16 @@
+{
+  "name": "payment bodies: card, cvv, email, name, address",
+  "input": {
+    "failing": { "events": [
+      { "id": "e1", "t": 0, "type": "request", "method": "POST", "path": "/api/pay", "requestId": "r1", "queryKeys": [],
+        "reqBody": { "total": 1499, "email": "asha.verma@gmail.com", "card": "4111 1111 1111 1111", "cvv": "737",
+                     "cardholderName": "Asha Verma", "billingAddress": { "street": "14 MG Road", "city": "Pune", "postcode": "411001" },
+                     "phone": "+91 98765 43210", "productName": "Field Notebook" },
+        "resBody": { "orderId": "ord_7f3k29xq", "receiptEmail": "asha.verma@gmail.com", "status": "confirmed", "customerId": "cus_88213abc" } },
+      { "id": "e2", "t": 5, "type": "request", "method": "POST", "path": "/api/pay", "requestId": "r2", "queryKeys": [],
+        "reqBody": { "cardNumber": 5555555555554444, "expiry": "12/29", "cvc": 123 } }
+    ] }
+  },
+  "secrets": ["asha.verma@gmail.com", "4111 1111 1111 1111", "4111111111111111", "Asha Verma", "14 MG Road", "411001", "98765 43210", "9876543210", "ord_7f3k29xq", "cus_88213abc", "5555555555554444"],
+  "mustKeep": ["Field Notebook", "1499", "confirmed"]
+}

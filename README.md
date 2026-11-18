@@ -29,9 +29,19 @@ pnpm test                     # unit tests
 pnpm repro:m0                 # scenario 1 reproduction, 10 runs (needs: pnpm --filter @bugprint/repro exec playwright install chromium)
 ```
 
-### Planted scenario 1: double pay
+### Planted scenarios
 
-Open the shop, add an item, go to checkout and double-click **Pay**. Checkout stays on "Processing payment…". Add `?fixed=1` to the URL (`http://localhost:5173/?fixed=1#/`) for the fixed build.
+All five bugs are **planted** for the demo (docs/SCENARIOS.md). Switch them with URL flags:
+
+| URL | Planted bug | Trigger |
+|---|---|---|
+| `/#/` | 1. Double pay | double-click **Pay** at checkout: it stays on "Processing payment…" |
+| `/?bug=2#/` | 2. Expired session | add an item, wait 9 s, open the cart: it shows empty |
+| `/?bug=3#/` | 3. Server error | add the Desk Lamp: no message, wrong cart count |
+| `/?bug=4#/` | 4. Stale total | at checkout press **+** then **Pay** straight away: 422 |
+| `/?bug=5#/` | 5. Timeout | pay: client times out at 10 s and retries |
+
+Add `fixed=1` (e.g. `/?bug=4&fixed=1#/`) for the fixed build. `pnpm --filter eval capsules` drives all five in a browser and checks their capsules.
 
 ### On-device check (Gemini Nano)
 

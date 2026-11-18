@@ -13,7 +13,7 @@ describe('pathPattern', () => {
 describe('capture', () => {
   beforeAll(() => {
     window.fetch = vi.fn(async () => new Response(JSON.stringify({ orderId: 'ord_1', email: 'a@b.c' }), { status: 200, headers: { 'content-type': 'application/json' } }));
-    bugprint.init({ appId: 'test', allow: { bodies: ['/api/pay'], state: ['cart'] }, stuckAfterMs: 50 });
+    bugprint.init({ appId: 'test', allow: { bodies: ['/api/pay'], state: ['cart'] }, stuckAfterMs: 50, persist: false });
   });
 
   it('records clicks with selectors but never input values', () => {
@@ -48,5 +48,25 @@ describe('capture', () => {
     bugprint.mark('checkout:pending');
     await new Promise((r) => setTimeout(r, 80));
     expect(bugprint.events().at(-1)).toMatchObject({ type: 'stuck', mark: 'checkout:pending' });
+  });
+
+  it('records input length and type, never the value', () => {
+    document.body.innerHTML = `<label for="card">Card number</label><input id="card" data-testid="card">`;
+    const input = document.querySelector('#card') as HTMLInputElement;
+    input.value = '4111 1111 1111 1111';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    const ev = bugprint.events().at(-1)!;
+    expect(ev).toMatchObject({ type: 'input', inputType: 'text', valueLength: 19, selectors: { testid: 'card', name: 'Card number' } });
+    expect(JSON.stringify(bugprint.events())).not.toContain('4111');
+  });
+
+  it('builds a redacted, valid capsule from the buffer', async () => {
+    const { validateCapsule } = await import('@bugprint/core');
+    const c = bugprint.capsule({ reporterNote: 'reach me at me@corp.com' });
+    const s = JSON.stringify(c);
+    expect(s).not.toContain('a@b.c'); // response body email from the mocked /api/pay
+    expect(s).not.toContain('me@corp.com');
+    expect(s).not.toContain('ord_1');
+    expect(validateCapsule(JSON.parse(s)).ok).toBe(true);
   });
 });

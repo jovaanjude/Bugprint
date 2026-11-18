@@ -1,0 +1,13 @@
+{
+  "name": "eval",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "capsules": "playwright test --config playwright.config.ts capsules",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": { "@bugprint/core": "workspace:*" },
+  "devDependencies": { "@playwright/test": "^1.65.1", "@types/node": "^24.0.0", "typescript": "^5.9.3" }
+}

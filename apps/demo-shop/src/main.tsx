@@ -1,4 +1,3 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { bugprint } from '@bugprint/sdk';
 import { App } from './App';
@@ -8,11 +7,8 @@ import './styles.css';
 bugprint.init({
   appId: 'demo-shop',
   build: import.meta.env.MODE,
-  allow: { bodies: ['/api/pay', '/api/cart', '/api/cart/*'], state: ['cart', 'order'] },
+  allow: { bodies: ['/api/pay', '/api/price', '/api/cart', '/api/cart/*'], state: ['cart', 'order'] },
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// No StrictMode: its doubled dev-only effects would add events a production build never produces.
+createRoot(document.getElementById('root')!).render(<App />);
