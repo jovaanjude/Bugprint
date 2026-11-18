@@ -25,6 +25,8 @@ export type Incident = {
   createdAt: number;
   reproStatus: ReproStatus;
   reproRuns?: { passed: number; total: number; reason?: string };
+  /** AI triage (title + class) for the list; the deterministic title stays as the fallback. */
+  triage?: { title: string; failureClass: string; source: 'device' | 'cloud' | 'unreported'; latencyMs: number };
   /** Latest Cross-Execution Reasoner result, if any. */
   analysis?: StoredAnalysis;
   /** Where the capsule came from. */

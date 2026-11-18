@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { Capsule, Incident } from '@bugprint/core';
 import { describeSignature, describeSuggested, generateSpec, planRepro, specFileName, type ReproMode } from '@bugprint/repro/generate';
-import { useWorkspace } from '../data/workspace';
+import { analyze } from '@bugprint/core';
+import { getBugprintAI, narrateTest, type Narration } from '@bugprint/ai';
+import { firebaseApp, useWorkspace } from '../data/workspace';
+import { SourceBadge } from '../components/SourceBadge';
 import { ReproChip } from '../components/ReproChip';
 
 function download(name: string, text: string) {
@@ -23,7 +26,28 @@ export function Repro({ incident, capsule }: { incident: Incident; capsule: Caps
   const [status, setStatus] = useState({ s: incident.reproStatus, runs: incident.reproRuns });
   const reduce = useReducedMotion() ?? false;
   const plan = useMemo(() => planRepro(capsule), [capsule]);
-  const spec = useMemo(() => generateSpec(capsule, { mode }), [capsule, mode]);
+  const [narr, setNarr] = useState<Narration | null>(null);
+  const [narrBusy, setNarrBusy] = useState(false);
+  const [narrErr, setNarrErr] = useState<string | null>(null);
+  const spec = useMemo(
+    () => generateSpec(capsule, { mode, ...(narr ? { narration: narr.narration, ...(narr.suggested ? { suggested: narr.suggested } : {}) } : {}) }),
+    [capsule, mode, narr],
+  );
+  const suggestedNow = narr?.suggested ?? plan.suggested;
+  const app = firebaseApp();
+  async function narrate() {
+    if (!app) return;
+    setNarrBusy(true);
+    setNarrErr(null);
+    try {
+      const { ai } = getBugprintAI(app.options);
+      setNarr(await narrateTest(ai, capsule, analyze(capsule.failing, capsule.baseline), describeSignature(plan.signature)));
+    } catch (e) {
+      setNarrErr((e as Error).message);
+    } finally {
+      setNarrBusy(false);
+    }
+  }
   const cmd = `pnpm bugprint repro ${capsule.id}.json --base-url http://localhost:5173 --runs 5${mode === 'regression' ? ' --mode regression' : ''}`;
 
   const copy = async (what: string, text: string) => {
@@ -65,14 +89,22 @@ export function Repro({ incident, capsule }: { incident: Incident; capsule: Caps
             ))}
           </div>
           <span className="font-mono text-[12px] text-faint">{specFileName(capsule)}</span>
+          <button type="button" onClick={narrate} disabled={!app || narrBusy} className="rounded-md border border-cloud/50 px-2.5 py-1 text-[12.5px] text-cloud hover:bg-cloud/10 disabled:opacity-50" data-testid="narrate">
+            {narrBusy ? 'Writing…' : 'Narrate with AI'}
+          </button>
+          {narr && <SourceBadge source={narr.source} latencyMs={narr.latencyMs} sdk={narr.sdkInferenceSource} />}
           <button type="button" onClick={() => copy('spec', spec)} className="ml-auto rounded-md border border-line px-2.5 py-1 text-[12.5px] hover:border-line-strong">
             {copied === 'spec' ? 'Copied' : 'Copy test'}
           </button>
         </div>
+        {narrErr && <p className="mb-3 text-[12.5px] text-failing">Narration failed: {narrErr}</p>}
+        {narr?.suggestionRejected && (
+          <p className="mb-3 text-[12.5px] text-muted">The AI suggested an assertion naming something that is not in the successful run; it was discarded.</p>
+        )}
         {mode === 'regression' && (
           <p className="mb-3 rounded-md border border-device/50 bg-device/10 px-3 py-2 text-[13px]" data-testid="suggested">
             <span className="mr-2 rounded border border-device/60 px-1 text-[10.5px] uppercase tracking-wide text-device">review before committing</span>
-            Expected behaviour: {describeSuggested(plan.suggested)}. Suggested from the matched successful run; a passing regression test proves only what this assertion checks.
+            Expected behaviour: {describeSuggested(suggestedNow)}. {narr?.suggested ? 'AI-suggested (checked against the successful run).' : 'Suggested from the matched successful run.'} A passing regression test proves only what this assertion checks.
           </p>
         )}
         <pre className="max-h-[70vh] overflow-auto rounded-lg border border-line bg-bg py-3 font-mono text-[12.5px] leading-relaxed" data-testid="spec">

@@ -99,7 +99,8 @@ function IncidentView({ route }: { route: Exclude<Route, { name: 'list' }> }) {
 
   useEffect(() => {
     let live = true;
-    setData(null);
+    // Keep showing the current incident while it reloads after an update (no remount, no lost UI state).
+    setData((d) => (d && d !== 'missing' && d.incident.id === route.id ? d : null));
     store
       .getIncident(route.id)
       .then((d) => live && setData(d ?? 'missing'))

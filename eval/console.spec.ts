@@ -76,7 +76,12 @@ test('Root Cause Explorer and Repro screens', async ({ page }) => {
   await page.route(/googleapis\.com/, async (route) => {
     const url = route.request().url();
     if (!url.includes(':generateContent')) return route.abort();
-    aiCalls.push(route.request().postData() ?? '');
+    const body = route.request().postData() ?? '';
+    aiCalls.push(body);
+    const reply = (obj: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(obj) }] }, finishReason: 'STOP' }] }) });
+    if (body.includes('header comment')) return reply({ narration: 'Replays the double click on Pay with the recorded 200 and 409 responses and checks that checkout stays pending.', suggested: { kind: 'mark', value: 'checkout:teleported' } });
+    if (body.includes('incident title')) return reply({ title: 'Checkout freezes after a double click on Pay', failureClass: 'stuck-ui' });
     const answer = {
       hypotheses: [
         { title: 'Second click races the first payment', mechanism: 'The second click starts attempt 2, which gets 409 while attempt 1 is still processing; the client keeps only the latest attempt and waits forever.', confidence: 'high', evidence: ['F2', 'F4', 'F9'], wouldConfirm: 'Disable Pay while a payment is pending and rerun the repro.' },
@@ -96,7 +101,7 @@ test('Root Cause Explorer and Repro screens', async ({ page }) => {
   await expect(page.getByTestId('hypothesis')).toHaveCount(1);
   await expect(page.getByTestId('dropped-note')).toContainText('1 hypothesis was dropped');
   await expect(page.getByTestId('source-badge')).toContainText(/Cloud|Source not reported/);
-  expect(aiCalls).toHaveLength(1);
+  expect(aiCalls.filter((c) => c.includes('FACTS:'))).toHaveLength(1);
   expect(aiCalls[0]).toContain('F2 ONLY_FAILING'); // the prompt carries the facts
   expect(aiCalls[0]).not.toContain('asha'); // and nothing unredacted
   await page.waitForTimeout(600);
@@ -111,5 +116,14 @@ test('Root Cause Explorer and Repro screens', async ({ page }) => {
   await page.getByTestId('paste-result').fill('REPRODUCED 5/5');
   await page.getByTestId('record-result').click();
   await expect(page.locator('[data-repro="reproduced"]').first()).toContainText('5/5');
+  await page.getByTestId('narrate').click();
+  await expect(page.getByTestId('spec')).toContainText('Narration (AI-written, review it): Replays the double click');
+  await expect(page.getByText('it was discarded')).toBeVisible(); // invented mark rejected by code
+  await expect(page.getByTestId('suggested')).toContainText('order_confirmed'); // deterministic default kept
   await page.screenshot({ path: join(SHOTS, 'repro.png') });
+
+  await page.goto('http://localhost:5174/#/');
+  await page.getByTestId('triage').click();
+  await expect(page.getByText('Triaged 1 incident')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Checkout freezes after a double click on Pay' })).toBeVisible();
 });

@@ -2,3 +2,4 @@ export * from './schemas';
 export * from './interpreter';
 export * from './firebase';
 export * from './reasoner';
+export * from './assist';
