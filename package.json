@@ -5,7 +5,7 @@
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev:shop": "pnpm --parallel --filter demo-api --filter demo-shop dev",
-    "dev:console": "echo \"console arrives in M2\"",
+    "dev:console": "pnpm --filter console dev",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "repro:m0": "pnpm --filter @bugprint/repro m0",

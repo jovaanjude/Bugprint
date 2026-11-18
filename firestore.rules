@@ -1,0 +1,24 @@
+rules_version = '2';
+// Members-only workspaces (docs/ARCHITECTURE.md, "Firebase").
+// Reporter uploads with a per-workspace ingest key arrive in M3; rules tests in M4.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(wid) {
+      return signedIn() && request.auth.uid in get(/databases/$(db)/documents/workspaces/$(wid)).data.memberUids;
+    }
+
+    match /workspaces/{wid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid];
+      allow update: if signedIn() && request.auth.uid == resource.data.ownerUid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+
+      match /{document=**} {
+        allow read, write: if isMember(wid);
+      }
+    }
+  }
+}

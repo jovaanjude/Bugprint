@@ -1,0 +1,69 @@
+/**
+ * M2 check: the console renders both lanes, overlapping request bars, and fact hover highlighting.
+ * Uses capsules written by divergence.spec.ts (run that first).
+ */
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const CAPSULES = join(import.meta.dirname, 'capsules');
+const SHOTS = join(import.meta.dirname, 'screenshots');
+
+test('import capsules, list incidents, compare scenario 1', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('http://localhost:5174/#/');
+  await expect(page.getByTestId('empty-workspace')).toBeVisible();
+  await page.screenshot({ path: join(SHOTS, 'empty.png') });
+  await page.getByTestId('import-capsule').setInputFiles([1, 2, 3, 4, 5].map((n) => join(CAPSULES, `scenario-${n}.json`)));
+  await expect(page.getByRole('status')).toContainText('5 capsules imported');
+  await expect(page.locator('tr[data-incident]')).toHaveCount(5);
+  await expect(page.getByText('planted').first()).toBeVisible();
+  await page.screenshot({ path: join(SHOTS, 'list.png') });
+
+  await page.getByRole('link', { name: 'Stuck on checkout:pending' }).click();
+  const cmp = page.getByTestId('comparator');
+  await expect(cmp.locator('[data-lane="baseline"] [data-event-id]').first()).toBeVisible();
+  await expect(cmp.locator('[data-lane="failing"] [data-event-id]').first()).toBeVisible();
+  await expect(page.getByTestId('divergence-strip')).toContainText('again');
+  await page.waitForTimeout(2200); // let the alignment animation finish
+  await page.screenshot({ path: join(SHOTS, 'compare-s1.png'), fullPage: true });
+
+  // Overlapping request bars: two POST /api/pay bars in the failing lane share time.
+  const payBars = await page.$$eval('g[data-lane="failing"] rect', (rects) =>
+    rects.map((r) => ({ title: r.parentElement!.querySelector('title')!.textContent!, x: Number(r.getAttribute('x')), y: Number(r.getAttribute('y')), h: Number(r.getAttribute('height')) })),
+  );
+  const pay = payBars.filter((b) => b.title.startsWith('POST /api/pay'));
+  expect(pay).toHaveLength(2);
+  expect(pay[0]!.x).not.toBe(pay[1]!.x); // stacked side by side
+  expect(pay[1]!.y).toBeLessThan(pay[0]!.y + pay[0]!.h); // overlap in time
+
+  // Fact hover highlights its events in both lanes.
+  const concurrency = page.locator('[data-fact]', { hasText: 'in flight together' });
+  await concurrency.hover();
+  await expect(cmp.locator('[data-highlighted="true"]')).toHaveCount(2);
+  await page.locator('[data-fact="F1"]').hover();
+  await expect(cmp.locator('[data-lane="baseline"] [data-highlighted="true"]').first()).toBeVisible();
+  await expect(cmp.locator('[data-lane="failing"] [data-highlighted="true"]').first()).toBeVisible();
+  await page.locator('[data-fact]', { hasText: 'second click' }).hover();
+  await expect(cmp.locator('[data-highlighted="true"]')).toHaveCount(1);
+  await expect(cmp.locator('[data-highlighted="true"]')).toContainText('click pay');
+  await cmp.locator('[data-highlighted="true"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(SHOTS, 'compare-s1-hover.png') });
+
+  // Event details with redaction markers.
+  await page.mouse.move(0, 0);
+  await cmp.locator('[data-lane="failing"] [data-event-id]', { hasText: 'POST /api/pay' }).first().click();
+  await expect(page.getByTestId('event-detail')).toContainText('redacted');
+
+  // Timeline.
+  await page.getByRole('link', { name: 'Failing run' }).click();
+  await expect(page.getByTestId('timeline').locator('[data-event-id]').first()).toBeVisible();
+  await page.screenshot({ path: join(SHOTS, 'timeline-s1.png') });
+
+  for (const n of [2, 4, 5]) {
+    await page.goto('http://localhost:5174/#/');
+    await page.locator('tr[data-incident] a').nth(5 - n).click();
+    await expect(page.getByTestId('divergence-strip')).toBeVisible();
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: join(SHOTS, `compare-s${n}.png`) });
+  }
+});

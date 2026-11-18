@@ -1,0 +1,178 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { validateCapsule } from '@bugprint/core';
+import { useWorkspace } from '../data/workspace';
+import type { Incident } from '../data/incident';
+import { IconUpload } from '../components/icons';
+import { ReproChip } from '../components/ReproChip';
+
+const age = (ms: number) => {
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86_400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86_400)} d ago`;
+};
+
+export function IncidentList() {
+  const { store, version, touch } = useWorkspace();
+  const [incidents, setIncidents] = useState<Incident[] | null>(null);
+  const [flow, setFlow] = useState('all');
+  const [status, setStatus] = useState('all');
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let live = true;
+    store
+      .listIncidents()
+      .then((l) => live && setIncidents(l))
+      .catch(() => live && setIncidents([]));
+    return () => {
+      live = false;
+    };
+  }, [store, version]);
+
+  const flows = useMemo(() => [...new Set((incidents ?? []).map((i) => i.flow))].sort(), [incidents]);
+  const shown = (incidents ?? []).filter((i) => (flow === 'all' || i.flow === flow) && (status === 'all' || i.reproStatus === status));
+
+  async function importFiles(files: FileList | null) {
+    if (!files?.length) return;
+    let ok = 0;
+    const errors: string[] = [];
+    for (const f of Array.from(files)) {
+      try {
+        const v = validateCapsule(JSON.parse(await f.text()));
+        if (!v.ok) {
+          errors.push(`${f.name}: ${v.errors.slice(0, 2).join('; ')}`);
+          continue;
+        }
+        await store.addCapsule(v.capsule, 'import');
+        ok++;
+      } catch (e) {
+        errors.push(`${f.name}: ${(e as Error).message}`);
+      }
+    }
+    setImportMsg(`${ok} capsule${ok === 1 ? '' : 's'} imported${errors.length ? `. Rejected: ${errors.join(' · ')}` : ''}`);
+    if (fileRef.current) fileRef.current.value = '';
+    touch();
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">Incidents</h1>
+          <p className="text-[13px] text-muted">{store.workspaceName}</p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-1.5">
+            <span className="text-muted">Flow</span>
+            <select value={flow} onChange={(e) => setFlow(e.target.value)} className="rounded-md border border-line bg-panel px-2 py-1">
+              <option value="all">All</option>
+              {flows.map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span className="text-muted">Repro</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-md border border-line bg-panel px-2 py-1">
+              <option value="all">All</option>
+              <option value="reproduced">Reproduced</option>
+              <option value="not-reproduced">Not reproduced</option>
+              <option value="not-run">Not run</option>
+            </select>
+          </label>
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-panel px-2.5 py-1 hover:border-line-strong">
+            <IconUpload />
+            Import capsule
+            <input ref={fileRef} type="file" accept="application/json,.json" multiple className="sr-only" data-testid="import-capsule" onChange={(e) => importFiles(e.target.files)} />
+          </label>
+        </div>
+      </div>
+      {importMsg && (
+        <p className="mb-3 rounded-md border border-line bg-panel px-3 py-2 text-[13px]" role="status">
+          {importMsg}
+        </p>
+      )}
+
+      {incidents === null ? (
+        <p className="text-muted">Loading…</p>
+      ) : incidents.length === 0 ? (
+        <EmptyWorkspace />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-line">
+          <table className="w-full text-[13.5px]">
+            <thead className="bg-panel text-left text-[11.5px] uppercase tracking-wider text-faint">
+              <tr>
+                <th className="px-3 py-2 font-medium">Incident</th>
+                <th className="px-3 py-2 font-medium">Flow</th>
+                <th className="px-3 py-2 font-medium">Failure class</th>
+                <th className="px-3 py-2 font-medium">Severity</th>
+                <th className="px-3 py-2 font-medium">Repro</th>
+                <th className="px-3 py-2 font-medium">Matched run</th>
+                <th className="px-3 py-2 font-medium">Age</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {shown.map((i) => (
+                <tr key={i.id} className="hover:bg-panel" data-incident={i.id}>
+                  <td className="px-3 py-2.5">
+                    <a href={`#/incident/${i.id}/compare`} className="font-medium hover:underline">
+                      {i.title}
+                    </a>
+                    {i.planted && <span className="ml-2 rounded border border-device/50 px-1 text-[10.5px] uppercase tracking-wide text-device">planted</span>}
+                    <div className="font-mono text-[11.5px] text-faint">{i.id}</div>
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[12.5px]">{i.flow}</td>
+                  <td className="px-3 py-2.5 font-mono text-[12.5px]">{i.failureClass}</td>
+                  <td className="px-3 py-2.5">
+                    <span className={i.severity === 'high' ? 'text-failing' : 'text-muted'}>{i.severity}</span>
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <ReproChip status={i.reproStatus} runs={i.reproRuns} />
+                  </td>
+                  <td className="px-3 py-2.5 text-[12.5px]">
+                    {i.baseline ? (
+                      <span title={i.baseline.source === 'local-buffer' ? "From the reporter's browser history" : 'From the team baseline library'}>
+                        <span className="text-baseline">●</span> {i.baseline.similarity?.toFixed(2) ?? 'yes'}
+                        <span className="text-faint"> · {i.baseline.source === 'local-buffer' ? 'browser' : 'library'}</span>
+                      </span>
+                    ) : (
+                      <span className="text-faint">○ none</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5 text-muted">{age(i.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length === 0 && <p className="px-3 py-4 text-[13px] text-muted">No incidents match these filters.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EmptyWorkspace() {
+  const shop = import.meta.env.VITE_SHOP_URL ?? 'http://localhost:5173';
+  return (
+    <div className="rounded-lg border border-dashed border-line p-6" data-testid="empty-workspace">
+      <h2 className="font-medium">No incidents yet</h2>
+      <p className="mt-1 text-[13.5px] text-muted">Install the SDK in your web app. It records allowlisted events in the reporter's browser; nothing leaves until they approve a redacted capsule.</p>
+      <pre className="mt-3 overflow-x-auto rounded-md border border-line bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{`import { bugprint } from '@bugprint/sdk';
+
+bugprint.init({ appId: 'my-app', allow: { bodies: ['/api/pay'], state: ['cart'] } });
+bugprint.flow('checkout');
+bugprint.mark('checkout:pending');
+bugprint.outcome('success', 'order_confirmed');`}</pre>
+      <p className="mt-3 text-[13.5px] text-muted">
+        Or try the{' '}
+        <a href={shop} className="text-baseline hover:underline" target="_blank" rel="noreferrer">
+          demo shop with planted bugs
+        </a>
+        , or import a capsule file.
+      </p>
+    </div>
+  );
+}
