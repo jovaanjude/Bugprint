@@ -1,4 +1,16 @@
-import type { Capsule, FailureSignature } from '@bugprint/core';
+import type { Capsule, FailureSignature } from './capsule';
+
+export type StoredAnalysis = {
+  hypotheses: Array<{ title: string; mechanism: string; confidence: 'high' | 'medium' | 'low'; evidence: string[]; wouldConfirm: string }>;
+  missing: string[];
+  dropped: number;
+  source: 'device' | 'cloud';
+  sdkInferenceSource?: string;
+  reducedContext: boolean;
+  latencyMs: number;
+  model?: string;
+  createdAt: number;
+};
 
 export type ReproStatus = 'not-run' | 'reproduced' | 'not-reproduced';
 
@@ -12,6 +24,8 @@ export type Incident = {
   createdAt: number;
   reproStatus: ReproStatus;
   reproRuns?: { passed: number; total: number; reason?: string };
+  /** Latest Cross-Execution Reasoner result, if any. */
+  analysis?: StoredAnalysis;
   /** Where the capsule came from. */
   source: 'reporter' | 'import';
   planted: boolean;

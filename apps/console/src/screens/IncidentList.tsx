@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { validateCapsule } from '@bugprint/core';
 import { useWorkspace } from '../data/workspace';
-import type { Incident } from '../data/incident';
+import type { Incident } from '@bugprint/core';
 import { IconUpload } from '../components/icons';
 import { ReproChip } from '../components/ReproChip';
 

@@ -11,12 +11,17 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bugprint/core": "workspace:*"
+    "@bugprint/core": "workspace:*",
+    "firebase": "^13.4.0"
   },
   "devDependencies": {
     "fake-indexeddb": "^6",
     "happy-dom": "^20.0.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./ingest": "./src/ingest.ts"
   }
 }

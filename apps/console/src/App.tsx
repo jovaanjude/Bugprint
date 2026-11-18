@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Capsule } from '@bugprint/core';
 import { useWorkspace } from './data/workspace';
-import type { Incident } from './data/incident';
+import type { Incident } from '@bugprint/core';
 import { IncidentList } from './screens/IncidentList';
 import { Comparator } from './screens/Comparator';
 import { Timeline } from './screens/Timeline';

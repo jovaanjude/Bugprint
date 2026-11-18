@@ -30,6 +30,8 @@ export type DeviceInterpretation = {
   source: 'device' | 'template';
   sdkInferenceSource?: string;
   latencyMs: number;
+  /** The reporter edited the steps before sharing. */
+  editedByReporter?: boolean;
 };
 
 export type CapsuleEnv = { browser: string; os: string; viewport: [number, number]; locale: string };

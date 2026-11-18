@@ -70,7 +70,7 @@ describe('classifyKey', () => {
 
 it('summarizes the report', () => {
   const { report } = redact({ reqBody: { email: 'a@b.co', password: 'x', orderId: 'ord_1234' } }, { salt: 's' });
-  expect(summarizeRedaction(report)).toBe('3 values redacted: 1 email, 1 secrets, 1 ids');
+  expect(summarizeRedaction(report)).toBe('3 values redacted: 1 email, 1 secret, 1 id');
 });
 
 it('keeps catalog item names but redacts personal names', () => {

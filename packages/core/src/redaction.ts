@@ -299,8 +299,23 @@ export function summarizeRedaction(report: RedactionReport): string {
       base === 'identifier' ? 'ids' : base === 'secret' || base === 'jwt' || base === 'bearer' || base.endsWith('-secret') ? 'secrets' : base;
     byLabel[label] = (byLabel[label] ?? 0) + n;
   }
+  const PLURAL: Record<string, [string, string]> = {
+    ids: ['id', 'ids'],
+    secrets: ['secret', 'secrets'],
+    address: ['address', 'addresses'],
+    dob: ['date of birth', 'dates of birth'],
+    otp: ['one-time code', 'one-time codes'],
+    upi: ['UPI id', 'UPI ids'],
+    pan: ['PAN', 'PANs'],
+    iban: ['IBAN', 'IBANs'],
+    aadhaar: ['Aadhaar number', 'Aadhaar numbers'],
+    cvv: ['CVV', 'CVVs'],
+  };
   const parts = Object.entries(byLabel)
     .sort((a, b) => b[1] - a[1])
-    .map(([l, n]) => `${n} ${l}`);
+    .map(([l, n]) => {
+      const [one, many] = PLURAL[l] ?? [l, `${l}s`];
+      return `${n} ${n === 1 ? one : many}`;
+    });
   return `${report.total} value${report.total === 1 ? '' : 's'} redacted: ${parts.join(', ')}`;
 }

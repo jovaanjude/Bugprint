@@ -1,5 +1,5 @@
 import type { Capsule } from '@bugprint/core';
-import type { Incident } from './incident';
+import type { Incident } from '@bugprint/core';
 
 /** Workspace storage: Firestore when signed in, IndexedDB in this browser otherwise. */
 export interface WorkspaceStore {

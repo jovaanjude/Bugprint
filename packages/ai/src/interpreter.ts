@@ -91,3 +91,29 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
   }
   return fallback(events, 'on-device output failed validation twice', startedAt, prompt.length);
 }
+
+/**
+ * Reporter-panel adapter: prepares the on-device model (from the user gesture that opened the panel)
+ * and interprets the redacted failing run. Always ONLY_ON_DEVICE; falls back to templates.
+ */
+export function createDeviceInterpreter(ai: AI) {
+  return async (events: BugprintEvent[], onProgress: (fraction: number) => void): Promise<InterpreterResult> => {
+    const startedAt = performance.now();
+    const model = makeInterpreterModel(ai);
+    try {
+      await prepareDeviceModel(model, onProgress);
+    } catch (e) {
+      const sig = events.some((e) => e.type === 'stuck') ? 'stuck-ui' : 'unknown';
+      return {
+        steps: templateSteps(events),
+        failureClass: sig,
+        question: '',
+        source: 'template',
+        latencyMs: Math.round(performance.now() - startedAt),
+        promptChars: 0,
+        fallbackReason: `on-device model unavailable: ${(e as Error).message}`,
+      };
+    }
+    return interpretIncident(model, events);
+  };
+}

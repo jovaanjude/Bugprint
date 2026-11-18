@@ -10,6 +10,7 @@ import {
 import { interactiveAncestor, selectorsFor } from './selectors';
 import { isAllowlisted, pathPattern, routePattern } from './paths';
 import { EventStore, type StoredEvent } from './store';
+import { ReporterPanel, type ReporterOptions } from './panel';
 
 export type InitOptions = {
   appId: string;
@@ -30,13 +31,15 @@ export type InitOptions = {
   keepSessionHours?: number;
   /** false = memory only. */
   persist?: boolean;
+  /** Reporter panel. Omit to run capture only. */
+  reporter?: ReporterOptions;
 };
 
 export type Session = { sid: string; current: boolean; events: BugprintEvent[] };
 
 type Listener = (e: BugprintEvent) => void;
 type NewEvent<E> = E extends BugprintEvent ? Omit<E, 'id' | 't'> & { t?: number } : never;
-type Opts = Required<Omit<InitOptions, 'build' | 'allow'>> & Pick<InitOptions, 'build'> & { allow: { bodies: string[]; state: string[] } };
+type Opts = Required<Omit<InitOptions, 'build' | 'allow' | 'reporter'>> & Pick<InitOptions, 'build' | 'reporter'> & { allow: { bodies: string[]; state: string[] } };
 
 /** Whether a request's bodies may be recorded; kept off the event so it is never persisted. */
 const bodyAllowed = new WeakMap<RequestEvent, boolean>();
@@ -80,6 +83,19 @@ class Bugprint {
     this.observeLongTasks();
     this.nav(true);
     if (this.opts.persist) this.ready = this.restore();
+    if (o.reporter) {
+      this.panel = new ReporterPanel(this, o.reporter);
+      if (o.reporter.openOnError !== false)
+        this.subscribe((e) => {
+          if (e.type === 'error' && (e.level === 'uncaught' || e.level === 'rejection')) setTimeout(() => this.report(), 0);
+        });
+    }
+  }
+
+  private panel: ReporterPanel | null = null;
+  /** Open the reporter panel. */
+  report() {
+    this.panel?.open();
   }
 
   // ---- public API ----
@@ -419,3 +435,4 @@ if (typeof window !== 'undefined') window.__bugprint = bugprint;
 
 export type { Bugprint };
 export { pathPattern, routePattern, selectorsFor };
+export type { ReporterOptions, InterpretFn, UploadFn } from './panel';

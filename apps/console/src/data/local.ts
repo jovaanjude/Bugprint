@@ -1,5 +1,5 @@
 import type { Capsule } from '@bugprint/core';
-import { incidentFromCapsule, type Incident } from './incident';
+import { incidentFromCapsule, type Incident } from '@bugprint/core';
 import type { WorkspaceStore } from './store';
 
 const DB = 'bugprint-console';

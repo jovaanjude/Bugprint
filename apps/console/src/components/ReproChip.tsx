@@ -1,4 +1,4 @@
-import type { ReproStatus } from '../data/incident';
+import type { ReproStatus } from '@bugprint/core';
 import { IconCheck } from './icons';
 
 export function ReproChip({ status, runs }: { status: ReproStatus; runs?: { passed: number; total: number } }) {
