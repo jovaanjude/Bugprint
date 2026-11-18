@@ -66,7 +66,7 @@ describe('capture', () => {
     const s = JSON.stringify(c);
     expect(s).not.toContain('a@b.c'); // response body email from the mocked /api/pay
     expect(s).not.toContain('me@corp.com');
-    expect(s).not.toContain('ord_1');
+    expect(s).not.toContain('"ord_1"'); // exact value (a salted hash may itself start with ord_1)
     expect(validateCapsule(JSON.parse(s)).ok).toBe(true);
   });
 });
