@@ -9,6 +9,10 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "repro:m0": "pnpm --filter @bugprint/repro m0",
-    "eval": "echo \"eval arrives in M5\""
+    "eval": "echo \"eval arrives in M5\"",
+    "bugprint": "tsx packages/repro/src/cli.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
   }
 }

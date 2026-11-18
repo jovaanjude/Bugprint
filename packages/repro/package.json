@@ -6,8 +6,21 @@
   "license": "Apache-2.0",
   "scripts": {
     "m0": "playwright test --config m0/playwright.config.ts --repeat-each 10",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "bugprint": "tsx src/cli.ts",
+    "test": "vitest run"
   },
-  "dependencies": { "@bugprint/core": "workspace:*" },
-  "devDependencies": { "@playwright/test": "^1.65.1", "@types/node": "^24.0.0", "typescript": "^5.9.3" }
+  "dependencies": {
+    "@bugprint/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.1"
+  },
+  "bin": {
+    "bugprint": "src/cli.ts"
+  }
 }
