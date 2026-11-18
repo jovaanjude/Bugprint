@@ -1,0 +1,93 @@
+import { getGenerativeModel, InferenceMode, type AI, type GenerativeModel } from 'firebase/ai';
+import { compressEvents, formatLine, templateSteps, type BugprintEvent } from '@bugprint/core';
+import { interpretationSchema, parseInterpretation, type Interpretation } from './schemas';
+
+/**
+ * Incident Interpreter (reporter panel). Input is built from the raw, not-yet-approved run, so per
+ * hard rule 4 it may only run ONLY_ON_DEVICE. If the on-device model is unavailable or returns
+ * invalid output, it falls back to deterministic template steps. There is no cloud path here.
+ */
+
+export type InterpreterResult = Interpretation & {
+  source: 'device' | 'template';
+  /** Exactly what the SDK reported in response.inferenceSource (undefined if it reported nothing). */
+  sdkInferenceSource?: string;
+  latencyMs: number;
+  promptChars: number;
+  fallbackReason?: string;
+};
+
+export const INTERPRETER_MODE = InferenceMode.ONLY_ON_DEVICE;
+
+export function buildInterpreterPrompt(events: BugprintEvent[], maxEvents = 150): string {
+  const lines = compressEvents(events, { maxEvents }).map(formatLine).join('\n');
+  return [
+    'You turn a browser event log into a bug report for a developer.',
+    'Each line is: number, time since start, event signature. "click:[data-testid=X]" is a click on control X;',
+    '"req:METHOD path:2xx" is a network request and its status class; "mark:" lines are app milestones;',
+    '"stuck:" means the app stayed in that state with no progress.',
+    'Return JSON with:',
+    '- steps: short numbered-free imperative steps a person would take to reproduce, in order, mentioning repeated clicks and their timing;',
+    '- failureClass: one of the allowed values;',
+    '- question: one question for the reporter only if something important cannot be known from the log, else "".',
+    'Use only what the log shows. Do not invent values.',
+    '',
+    'Event log:',
+    lines,
+  ].join('\n');
+}
+
+export function makeInterpreterModel(ai: AI): GenerativeModel {
+  return getGenerativeModel(ai, {
+    mode: INTERPRETER_MODE,
+    onDeviceParams: {
+      promptOptions: { responseConstraint: interpretationSchema as unknown as object },
+    },
+  } as Parameters<typeof getGenerativeModel>[1]);
+}
+
+/** Start the on-device model download. Call from a user gesture. */
+export async function prepareDeviceModel(model: GenerativeModel, onProgress?: (fraction: number) => void): Promise<void> {
+  const m = model as unknown as { initializeDeviceModel?: (cb?: (v: number) => void) => Promise<void> | void };
+  if (typeof m.initializeDeviceModel === 'function') await m.initializeDeviceModel(onProgress);
+}
+
+function fallback(events: BugprintEvent[], reason: string, startedAt: number, promptChars: number): InterpreterResult {
+  const hasStuck = events.some((e) => e.type === 'stuck');
+  const httpErr = events.some((e) => e.type === 'request' && (e.status ?? 0) >= 400);
+  const clientErr = events.some((e) => e.type === 'error' && e.level !== 'warn');
+  return {
+    steps: templateSteps(events),
+    failureClass: hasStuck ? 'stuck-ui' : httpErr ? 'http-error' : clientErr ? 'client-error' : 'unknown',
+    question: '',
+    source: 'template',
+    latencyMs: Math.round(performance.now() - startedAt),
+    promptChars,
+    fallbackReason: reason,
+  };
+}
+
+export async function interpretIncident(model: GenerativeModel, events: BugprintEvent[]): Promise<InterpreterResult> {
+  const startedAt = performance.now();
+  const prompt = buildInterpreterPrompt(events);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let text: string;
+    let sdkInferenceSource: string | undefined;
+    try {
+      const result = await model.generateContent(prompt);
+      text = result.response.text();
+      sdkInferenceSource = (result.response as { inferenceSource?: string }).inferenceSource;
+    } catch (err) {
+      return fallback(events, `on-device model unavailable: ${(err as Error)?.message ?? String(err)}`, startedAt, prompt.length);
+    }
+    // Defence in depth: if the SDK ever reports a cloud source here, discard the result.
+    if (sdkInferenceSource && sdkInferenceSource !== 'ON_DEVICE') {
+      return fallback(events, `unexpected inference source ${sdkInferenceSource}`, startedAt, prompt.length);
+    }
+    const parsed = parseInterpretation(text);
+    if (parsed) {
+      return { ...parsed, source: 'device', sdkInferenceSource, latencyMs: Math.round(performance.now() - startedAt), promptChars: prompt.length };
+    }
+  }
+  return fallback(events, 'on-device output failed validation twice', startedAt, prompt.length);
+}

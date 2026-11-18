@@ -1,0 +1,12 @@
+{
+  "name": "@bugprint/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": { "test": "vitest run", "typecheck": "tsc -p ." },
+  "dependencies": { "@bugprint/core": "workspace:*", "firebase": "^13.4.0" },
+  "devDependencies": { "vitest": "^5.1.1", "typescript": "^5.9.3" }
+}

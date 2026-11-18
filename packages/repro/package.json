@@ -1,0 +1,13 @@
+{
+  "name": "@bugprint/repro",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "m0": "playwright test --config m0/playwright.config.ts --repeat-each 10",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": { "@bugprint/core": "workspace:*" },
+  "devDependencies": { "@playwright/test": "^1.65.1", "@types/node": "^24.0.0", "typescript": "^5.9.3" }
+}
