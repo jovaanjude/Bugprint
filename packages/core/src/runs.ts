@@ -19,12 +19,16 @@ export function segmentRuns(events: BugprintEvent[]): RawRun[] {
     groups[groups.length - 1]!.push(e);
   }
   return groups.map((evs) => {
-    const flow = [...evs].reverse().find((e) => e.type === 'flow');
-    const outcomeEv = [...evs].reverse().find((e) => e.type === 'outcome');
+    // The run's flow is its last flow marker; its outcome is judged only on events from that marker on,
+    // so "item added" on the shop page does not make a later failed cart flow a success.
+    const flowIdx = evs.findLastIndex((e) => e.type === 'flow');
+    const flowEv = evs[flowIdx];
+    const tail = flowIdx >= 0 ? evs.slice(flowIdx) : evs;
+    const outcomeEv = [...tail].reverse().find((e) => e.type === 'outcome');
     let outcome: RawRun['outcome'] = 'unknown';
-    if (evs.some(isFailureEvent)) outcome = 'failure';
+    if (tail.some(isFailureEvent)) outcome = 'failure';
     else if (outcomeEv?.type === 'outcome') outcome = outcomeEv.outcome;
-    return { flow: flow?.type === 'flow' ? flow.name : 'unknown', outcome, events: evs };
+    return { flow: flowEv?.type === 'flow' ? flowEv.name : 'unknown', outcome, events: evs };
   });
 }
 

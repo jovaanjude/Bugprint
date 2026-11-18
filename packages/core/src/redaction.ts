@@ -137,7 +137,7 @@ const REGEX_RULES: RegexRule[] = [
     valid: (m) => m.replace(/\D/g, '').length >= 9,
   },
   { rule: 'iban', re: /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g, cat: 'iban', skip: (m) => m.startsWith('XX00TEST') },
-  { rule: 'identifier', re: /\b(?:ord|order|usr|user|cus|cust|acct|sess|cart|txn|pay)_[A-Za-z0-9]{4,}\b/g, cat: 'identifier' },
+  { rule: 'identifier', re: /\b(?:ord|order|usr|user|cus|cust|acct|sess|cart|txn|pay)_(?=[A-Za-z]*\d)[A-Za-z0-9]{4,}\b/g, cat: 'identifier' },
   { rule: 'hex-secret', re: /\b[a-fA-F0-9]{32,}\b/g, cat: 'hex', skip: (m) => /^0+$/.test(m) },
   {
     rule: 'base64-secret',

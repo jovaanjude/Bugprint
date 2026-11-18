@@ -14,8 +14,14 @@ export const events = (page: Page) =>
 const waitForEvent = (page: Page, pred: (e: Ev) => boolean, timeout = 15_000) =>
   expect.poll(async () => (await events(page)).some(pred), { timeout }).toBe(true);
 
-async function toCheckout(page: Page, query: string, productId = 1) {
+/** A real new page load, even when only the hash would differ from the current URL. */
+export async function open(page: Page, query: string) {
+  await page.goto('about:blank');
   await page.goto(`/${query}#/`);
+}
+
+async function toCheckout(page: Page, query: string, productId = 1) {
+  await open(page, query);
   await page.getByTestId(`add-${productId}`).click();
   await expect(page.getByTestId('cart-count')).toHaveText('1');
   await page.getByTestId('cart-link').click();
@@ -34,6 +40,8 @@ export type Scenario = {
   flow: string;
   expectedSignature: FailureSignature['kind'];
   expectedSignatureDetail?: Record<string, unknown>;
+  /** The expected first divergence (docs/SCENARIOS.md): fact type and text fragments. */
+  expectedDivergence: { type: string; includes: string[] };
   fail(page: Page): Promise<void>;
   succeed(page: Page): Promise<void>;
 };
@@ -41,6 +49,7 @@ export type Scenario = {
 export const SCENARIOS: Scenario[] = [
   {
     n: 1,
+    expectedDivergence: { type: 'ONLY_FAILING', includes: ['click:[data-testid=pay]', 'second click'] },
     title: 'Double pay',
     flow: 'checkout',
     expectedSignature: 'stuck',
@@ -60,12 +69,13 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     n: 2,
+    expectedDivergence: { type: 'STATUS_DIFF', includes: ['GET /api/cart', '401'] },
     title: 'Expired token',
     flow: 'cart',
     expectedSignature: 'http-status',
     expectedSignatureDetail: { method: 'GET', path: '/api/cart', status: 401 },
     async fail(page) {
-      await page.goto('/?bug=2#/');
+      await open(page, '?bug=2');
       await page.getByTestId('add-1').click();
       await expect(page.getByTestId('cart-count')).toHaveText('1');
       await page.waitForTimeout(8_500); // session expires after 8 s
@@ -73,7 +83,7 @@ export const SCENARIOS: Scenario[] = [
       await expect(page.getByTestId('cart-empty')).toBeVisible();
     },
     async succeed(page) {
-      await page.goto('/?bug=2#/');
+      await open(page, '?bug=2');
       await page.getByTestId('add-1').click();
       await expect(page.getByTestId('cart-count')).toHaveText('1');
       await page.getByTestId('cart-link').click();
@@ -82,22 +92,24 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     n: 3,
+    expectedDivergence: { type: 'STATUS_DIFF', includes: ['POST /api/cart/items', '500'] },
     title: 'Server error',
     flow: 'shop',
     expectedSignature: 'console-error',
     async fail(page) {
-      await page.goto('/?bug=3#/');
+      await open(page, '?bug=3');
       await page.getByTestId('add-3').click();
       await waitForEvent(page, (e) => e.type === 'error' && e.level === 'error');
     },
     async succeed(page) {
-      await page.goto('/#/');
+      await open(page, '');
       await page.getByTestId('add-3').click();
       await expect(page.getByTestId('cart-count')).toHaveText('1');
     },
   },
   {
     n: 4,
+    expectedDivergence: { type: 'ORDER', includes: ['POST /api/price', 'Pay'] },
     title: 'Stale state',
     flow: 'checkout',
     expectedSignature: 'http-status',
@@ -120,6 +132,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     n: 5,
+    expectedDivergence: { type: 'STATUS_DIFF', includes: ['POST /api/pay', 'network error'] },
     title: 'Timeout',
     flow: 'checkout',
     expectedSignature: 'console-error',

@@ -7,3 +7,6 @@ export * from './signature';
 export * from './redaction';
 export * from './builder';
 export * from './validate';
+export * from './align';
+export * from './facts';
+export * from './match';

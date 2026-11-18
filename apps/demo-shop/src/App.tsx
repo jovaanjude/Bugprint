@@ -55,6 +55,7 @@ export function App() {
       const cart = (await res.json()) as CartView;
       setCount(cart.count);
       bugprint.state('cart', { items: cart.count, total: cart.total });
+      bugprint.outcome('success', 'item_added');
     } else if (flags.fixed) {
       setCount((c) => c - 1);
       setToast(`Could not add ${p.name}. Please try again.`);
@@ -140,8 +141,10 @@ function Cart() {
     let live = true;
     void api('/api/cart').then(async (res) => {
       if (!live) return;
-      if (res.ok) setCart((await res.json()) as CartView);
-      else if (!flags.fixed) setCart(EMPTY); // PLANTED BUG (scenario 2): an expired session silently shows an empty cart.
+      if (res.ok) {
+        setCart((await res.json()) as CartView);
+        bugprint.outcome('success', 'cart_loaded');
+      } else if (!flags.fixed) setCart(EMPTY); // PLANTED BUG (scenario 2): an expired session silently shows an empty cart.
       else setError(true);
     });
     return () => {

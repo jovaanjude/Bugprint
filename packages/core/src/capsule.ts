@@ -42,6 +42,8 @@ export type Capsule = {
   env: CapsuleEnv;
   failing: Run;
   baseline?: BaselineRun;
+  /** Why no baseline was attached, when none was (shown in the comparator). */
+  baselineNote?: string;
   failureSignature: FailureSignature;
   redaction: RedactionReport;
   interpretation?: DeviceInterpretation;

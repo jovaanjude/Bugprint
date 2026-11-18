@@ -81,3 +81,9 @@ it('keeps catalog item names but redacts personal names', () => {
   expect(value.resBody.items[0]!.name).toBe('Field Notebook');
   expect(value.resBody.shipping.name).toBe('Person 1');
 });
+
+it('does not hash labels that only look like id prefixes', () => {
+  const { value } = redact({ label: 'cart_loaded', id2: 'see cart_9f2k1x' }, { salt: 's' }) as { value: { label: string; id2: string } };
+  expect(value.label).toBe('cart_loaded');
+  expect(value.id2).not.toContain('9f2k1x');
+});

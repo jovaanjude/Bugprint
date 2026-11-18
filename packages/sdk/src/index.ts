@@ -117,8 +117,15 @@ class Bugprint {
     return [{ sid: this.sid, current: true, events: this.events() }, ...past];
   }
   /** Build a redacted capsule from the latest page load. Nothing is uploaded here. */
-  capsule(extra: { reporterNote?: string; interpretation?: DeviceInterpretation; baseline?: BaselineRun } = {}): Capsule {
-    return buildCapsule({ appId: this.opts.appId, build: this.opts.build, env: currentEnv(), events: this.events(), ...extra });
+  capsule(extra: { reporterNote?: string; interpretation?: DeviceInterpretation; baseline?: BaselineRun; matchThreshold?: number } = {}): Capsule {
+    return buildCapsule({
+      appId: this.opts.appId,
+      build: this.opts.build,
+      env: currentEnv(),
+      events: this.events(),
+      sessions: this.sessions().map((s) => s.events),
+      ...extra,
+    });
   }
   subscribe(fn: Listener): () => void {
     this.listeners.add(fn);

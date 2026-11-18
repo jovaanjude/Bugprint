@@ -6,6 +6,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "capsules": "playwright test --config playwright.config.ts capsules",
+    "divergence": "playwright test --config playwright.config.ts divergence --reporter=list",
     "typecheck": "tsc -p ."
   },
   "dependencies": { "@bugprint/core": "workspace:*" },
