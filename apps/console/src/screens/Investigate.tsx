@@ -9,8 +9,8 @@ const CONF: Record<string, string> = { high: 'text-failing border-failing/60', m
 
 /** Root Cause Explorer: evidence-cited hypotheses from the Cross-Execution Reasoner. */
 export function Investigate({ incident, capsule }: { incident: Incident; capsule: Capsule }) {
-  const { store, touch } = useWorkspace();
-  const analysis = useMemo(() => analyze(capsule.failing, capsule.baseline), [capsule]);
+  const { store, touch, config } = useWorkspace();
+  const analysis = useMemo(() => analyze(capsule.failing, capsule.baseline, config.alignCosts), [capsule, config.alignCosts]);
   const [result, setResult] = useState<StoredAnalysis | null>(incident.analysis ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function Investigate({ incident, capsule }: { incident: Incident; capsule
     setError(null);
     try {
       const { ai } = getBugprintAI(app.options);
-      const r = await investigate(ai, capsule, analysis, { offline: !navigator.onLine });
+      const r = await investigate(ai, capsule, analysis, { offline: !navigator.onLine, cloudModel: config.cloudModel });
       setResult(r);
       await store.updateIncident(incident.id, { analysis: r });
       touch();

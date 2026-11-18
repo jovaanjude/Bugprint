@@ -31,6 +31,15 @@ export type InitOptions = {
   keepSessionHours?: number;
   /** false = memory only. */
   persist?: boolean;
+  /**
+   * Requests to these URLs are not recorded. Default: Google/Firebase infrastructure (Remote Config,
+   * Installations, Firestore, AI Logic, App Check, analytics), which is not app behaviour.
+   */
+  ignoreUrls?: RegExp[];
+  /** Console messages matching these are not recorded. Default: the Firebase SDK's own log lines. */
+  ignoreConsole?: RegExp[];
+  /** Minimum similarity for a matched successful run (Remote Config: match_threshold). */
+  matchThreshold?: number;
   /** Reporter panel. Omit to run capture only. */
   reporter?: ReporterOptions;
 };
@@ -39,7 +48,10 @@ export type Session = { sid: string; current: boolean; events: BugprintEvent[] }
 
 type Listener = (e: BugprintEvent) => void;
 type NewEvent<E> = E extends BugprintEvent ? Omit<E, 'id' | 't'> & { t?: number } : never;
-type Opts = Required<Omit<InitOptions, 'build' | 'allow' | 'reporter'>> & Pick<InitOptions, 'build' | 'reporter'> & { allow: { bodies: string[]; state: string[] } };
+export const DEFAULT_IGNORE_URLS = [/\.googleapis\.com\//, /\.firebaseio\.com\//, /\.gstatic\.com\//, /google\.com\/recaptcha\//, /google-analytics\.com\//, /googletagmanager\.com\//];
+export const DEFAULT_IGNORE_CONSOLE = [/@firebase\//];
+
+type Opts = Required<Omit<InitOptions, 'build' | 'allow' | 'reporter' | 'matchThreshold'>> & Pick<InitOptions, 'build' | 'reporter' | 'matchThreshold'> & { allow: { bodies: string[]; state: string[] } };
 
 /** Whether a request's bodies may be recorded; kept off the event so it is never persisted. */
 const bodyAllowed = new WeakMap<RequestEvent, boolean>();
@@ -55,6 +67,8 @@ class Bugprint {
     keepSessions: 20,
     keepSessionHours: 24,
     persist: true,
+    ignoreUrls: DEFAULT_IGNORE_URLS,
+    ignoreConsole: DEFAULT_IGNORE_CONSOLE,
     allow: { bodies: [], state: [] },
   };
   private buf: BugprintEvent[] = [];
@@ -99,6 +113,10 @@ class Bugprint {
   }
 
   // ---- public API ----
+  /** Update tunables at runtime (e.g. from Remote Config) without re-initialising capture. */
+  configure(o: Pick<InitOptions, 'matchThreshold' | 'bufferMinutes' | 'stuckAfterMs'>) {
+    this.opts = { ...this.opts, ...Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) };
+  }
   flow(name: string) {
     this.push({ type: 'flow', name });
   }
@@ -140,6 +158,7 @@ class Bugprint {
       env: currentEnv(),
       events: this.events(),
       sessions: this.sessions().map((s) => s.events),
+      ...(this.opts.matchThreshold !== undefined ? { matchThreshold: this.opts.matchThreshold } : {}),
       ...extra,
     });
   }
@@ -241,6 +260,7 @@ class Bugprint {
     let reqSeq = 0;
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const req = new Request(input, init);
+      if (this.ignored(req.url)) return orig(input, init);
       const ev = this.startRequest(req.method, req.url, typeof init?.body === 'string' ? init.body : undefined, `f${++reqSeq}`);
       try {
         const res = await orig(input, init);
@@ -267,7 +287,7 @@ class Bugprint {
     } as typeof proto.open;
     proto.send = function (this: Tagged, body?: Document | XMLHttpRequestBodyInit | null) {
       const meta = this.__bp;
-      if (meta) {
+      if (meta && !self.ignored(meta.url)) {
         const ev = self.startRequest(meta.method, meta.url, typeof body === 'string' ? body : undefined, `x${++reqSeq}`);
         this.addEventListener('loadend', () =>
           self.endRequest(ev, this.status, this.getResponseHeader('content-type'), () =>
@@ -277,6 +297,15 @@ class Bugprint {
       }
       return send.call(this, body);
     };
+  }
+
+  private ignored(rawUrl: string): boolean {
+    try {
+      const href = new URL(rawUrl, location.href).href;
+      return this.opts.ignoreUrls.some((re) => re.test(href));
+    } catch {
+      return false;
+    }
   }
 
   private startRequest(method: string, rawUrl: string, body: string | undefined, requestId: string): RequestEvent {
@@ -357,6 +386,8 @@ class Bugprint {
     for (const level of ['error', 'warn'] as const) {
       const orig = console[level].bind(console);
       console[level] = (...args: unknown[]) => {
+        const text = args.map((a) => (a instanceof Error ? a.message : String(a))).join(' ');
+        if (this.opts.ignoreConsole.some((re) => re.test(text))) return orig(...args);
         this.push({ type: 'error', level, message: args.map((a) => (a instanceof Error ? a.message : String(a))).join(' ').slice(0, 500) });
         orig(...args);
       };

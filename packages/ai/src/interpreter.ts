@@ -67,9 +67,9 @@ function fallback(events: BugprintEvent[], reason: string, startedAt: number, pr
   };
 }
 
-export async function interpretIncident(model: GenerativeModel, events: BugprintEvent[]): Promise<InterpreterResult> {
+export async function interpretIncident(model: GenerativeModel, events: BugprintEvent[], maxEvents = 150): Promise<InterpreterResult> {
   const startedAt = performance.now();
-  const prompt = buildInterpreterPrompt(events);
+  const prompt = buildInterpreterPrompt(events, maxEvents);
   for (let attempt = 0; attempt < 2; attempt++) {
     let text: string;
     let sdkInferenceSource: string | undefined;
@@ -96,7 +96,7 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
  * Reporter-panel adapter: prepares the on-device model (from the user gesture that opened the panel)
  * and interprets the redacted failing run. Always ONLY_ON_DEVICE; falls back to templates.
  */
-export function createDeviceInterpreter(ai: AI) {
+export function createDeviceInterpreter(ai: AI, getMaxEvents: () => number = () => 150) {
   return async (events: BugprintEvent[], onProgress: (fraction: number) => void): Promise<InterpreterResult> => {
     const startedAt = performance.now();
     const model = makeInterpreterModel(ai);
@@ -114,6 +114,6 @@ export function createDeviceInterpreter(ai: AI) {
         fallbackReason: `on-device model unavailable: ${(e as Error).message}`,
       };
     }
-    return interpretIncident(model, events);
+    return interpretIncident(model, events, getMaxEvents());
   };
 }

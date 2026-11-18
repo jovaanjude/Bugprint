@@ -6,6 +6,7 @@ import { alignable, type BugprintEvent } from '@bugprint/core';
 import { EventChip, type ChipTone } from '../components/EventChip';
 import { EventDetail } from '../components/EventDetail';
 import { FactList } from '../components/FactList';
+import { useWorkspace } from '../data/workspace';
 
 const GAP = 96;
 const BAR_W = 7;
@@ -27,7 +28,8 @@ const toneFor = (k: RowKind, lane: 'failing' | 'baseline'): ChipTone =>
   k === 'match' || k === 'reordered' ? 'matched' : k === 'diff' ? 'diff' : lane;
 
 export function Comparator({ capsule, initialFact }: { capsule: Capsule; initialFact?: string }) {
-  const analysis: Analysis = useMemo(() => analyze(capsule.failing, capsule.baseline), [capsule]);
+  const { config } = useWorkspace();
+  const analysis: Analysis = useMemo(() => analyze(capsule.failing, capsule.baseline, config.alignCosts), [capsule, config.alignCosts]);
   const reduce = useReducedMotion() ?? false;
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hoverFact, setHoverFact] = useState<string | null>(null);

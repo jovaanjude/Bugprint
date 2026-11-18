@@ -18,7 +18,7 @@ function download(name: string, text: string) {
 
 /** Repro: the generated Playwright test, the CLI command, and the last reported result. */
 export function Repro({ incident, capsule }: { incident: Incident; capsule: Capsule }) {
-  const { store, touch } = useWorkspace();
+  const { store, touch, config } = useWorkspace();
   const [mode, setMode] = useState<ReproMode>('reproduce');
   const [copied, setCopied] = useState<string | null>(null);
   const [paste, setPaste] = useState('');
@@ -41,7 +41,7 @@ export function Repro({ incident, capsule }: { incident: Incident; capsule: Caps
     setNarrErr(null);
     try {
       const { ai } = getBugprintAI(app.options);
-      setNarr(await narrateTest(ai, capsule, analyze(capsule.failing, capsule.baseline), describeSignature(plan.signature)));
+      setNarr(await narrateTest(ai, capsule, analyze(capsule.failing, capsule.baseline, config.alignCosts), describeSignature(plan.signature), config.cloudModel));
     } catch (e) {
       setNarrErr((e as Error).message);
     } finally {

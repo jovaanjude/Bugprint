@@ -16,7 +16,7 @@ const age = (ms: number) => {
 };
 
 export function IncidentList() {
-  const { store, version, touch } = useWorkspace();
+  const { store, version, touch, config } = useWorkspace();
   const [incidents, setIncidents] = useState<Incident[] | null>(null);
   const [flow, setFlow] = useState('all');
   const [status, setStatus] = useState('all');
@@ -37,7 +37,7 @@ export function IncidentList() {
       try {
         const d = await store.getIncident(inc.id);
         if (!d) continue;
-        const t = await triageIncident(ai, d.capsule, analyze(d.capsule.failing, d.capsule.baseline));
+        const t = await triageIncident(ai, d.capsule, analyze(d.capsule.failing, d.capsule.baseline, config.alignCosts), config.cloudModel);
         await store.updateIncident(inc.id, { triage: { title: t.title, failureClass: t.failureClass, source: t.source, latencyMs: t.latencyMs } });
         done++;
       } catch {

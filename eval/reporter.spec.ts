@@ -17,8 +17,12 @@ test('reporter panel: templates without Nano, redacted preview, no upload before
   // count as upload activity too.
   const firestoreLogs: string[] = [];
   page.on('console', (m) => /@firebase\/firestore|firestore\.googleapis/.test(m.text()) && firestoreLogs.push(m.text()));
+  // Remote Config and Firebase Installations are fetched at page load; they carry no capsule data
+  // (only the app's installation id) and are allowed. Every other Google API counts.
+  const CONFIG_HOSTS = /firebaseremoteconfig\.googleapis\.com|firebaseinstallations\.googleapis\.com/;
   await page.route(/googleapis\.com|firebaseio\.com|google\.com\/recaptcha/, (route) => {
-    google.push(route.request().url());
+    const url = route.request().url();
+    if (!CONFIG_HOSTS.test(url)) google.push(url);
     return route.abort();
   });
 

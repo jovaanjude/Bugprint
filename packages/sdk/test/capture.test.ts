@@ -69,4 +69,13 @@ describe('capture', () => {
     expect(s).not.toContain('"ord_1"'); // exact value (a salted hash may itself start with ord_1)
     expect(validateCapsule(JSON.parse(s)).ok).toBe(true);
   });
+
+  it('ignores Google/Firebase infrastructure requests and Firebase log lines', async () => {
+    const before = bugprint.events().length;
+    await fetch('https://firebaseremoteconfig.googleapis.com/v1/projects/p/namespaces/firebase:fetch', { method: 'POST' });
+    console.error('[2026-11-19T00:00:00.000Z]  @firebase/remote-config: Remote Config: Fetch failed');
+    expect(bugprint.events().length).toBe(before);
+    console.error('Add to cart failed: 500');
+    expect(bugprint.events().at(-1)).toMatchObject({ type: 'error', message: 'Add to cart failed: 500' });
+  });
 });

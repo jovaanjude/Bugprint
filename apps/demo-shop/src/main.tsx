@@ -1,14 +1,22 @@
 import { createRoot } from 'react-dom/client';
 import { bugprint, type ReporterOptions } from '@bugprint/sdk';
 import { firestoreUploader } from '@bugprint/sdk/ingest';
-import { createDeviceInterpreter, firebaseConfigFromEnv, getBugprintAI } from '@bugprint/ai';
+import { createDeviceInterpreter, DEFAULT_CONFIG, firebaseConfigFromEnv, getBugprintAI, loadConfig, startAppCheck } from '@bugprint/ai';
 
 const env = import.meta.env as Record<string, string | undefined>;
 const firebaseConfig = firebaseConfigFromEnv(env);
 const reporter: ReporterOptions = { button: true };
+let config = DEFAULT_CONFIG;
 if (firebaseConfig) {
   const { app, ai } = getBugprintAI(firebaseConfig);
-  reporter.interpret = createDeviceInterpreter(ai); // ONLY_ON_DEVICE, template fallback
+  // App Check: reCAPTCHA Enterprise in production; a debug token only in local development.
+  startAppCheck(app, { siteKey: env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, debug: import.meta.env.DEV });
+  // Remote Config: thresholds and limits change without a redeploy (defaults until fetched).
+  void loadConfig(app, { minimumFetchIntervalMillis: import.meta.env.DEV ? 0 : 60_000 }).then((c) => {
+    config = c;
+    bugprint.configure({ matchThreshold: c.matchThreshold, bufferMinutes: c.bufferMinutes });
+  });
+  reporter.interpret = createDeviceInterpreter(ai, () => config.compressMaxEvents); // ONLY_ON_DEVICE, template fallback
   if (env.VITE_BUGPRINT_WORKSPACE_ID && env.VITE_BUGPRINT_INGEST_KEY) {
     reporter.upload = firestoreUploader(app, {
       workspaceId: env.VITE_BUGPRINT_WORKSPACE_ID,

@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: /.*\.spec\.ts$/,
   timeout: 60_000,
   fullyParallel: true,
+  workers: 3, // one dev server per app: more parallel browsers starve it and cause timeouts
   reporter: [['list']],
   use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5173' },
   webServer: [
