@@ -29,7 +29,9 @@ service cloud.firestore {
         }
       }
 
-      match /{document=**} {
+      // Subcollections only: in rules v2 a bare {document=**} also matches zero segments, which
+      // would let any member rewrite the workspace itself (members, owner, ingest key).
+      match /{sub}/{document=**} {
         allow read, write: if isMember(wid);
       }
     }

@@ -10,9 +10,16 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "repro:m0": "pnpm --filter @bugprint/repro m0",
     "eval": "echo \"eval arrives in M5\"",
-    "bugprint": "tsx packages/repro/src/cli.ts"
+    "bugprint": "tsx packages/repro/src/cli.ts",
+    "build:hosting": "node scripts/build-hosting.mjs",
+    "deploy": "pnpm build:hosting && firebase deploy",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-bugprint \"vitest run --config firestore-tests/vitest.config.ts\""
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.36.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.1"
   }
 }

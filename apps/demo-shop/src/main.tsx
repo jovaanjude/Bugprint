@@ -36,5 +36,13 @@ bugprint.init({
   reporter,
 });
 
+/** Hosted demo: the API runs in a Service Worker; wait until it controls this page before any request. */
+async function ensureApiWorker(): Promise<void> {
+  if (import.meta.env.VITE_API_MODE !== 'sw' || !('serviceWorker' in navigator)) return;
+  await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
+  if (navigator.serviceWorker.controller) return;
+  await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
+}
+
 // No StrictMode: its doubled dev-only effects would add events a production build never produces.
-createRoot(document.getElementById('root')!).render(<App />);
+void ensureApiWorker().then(() => createRoot(document.getElementById('root')!).render(<App />));

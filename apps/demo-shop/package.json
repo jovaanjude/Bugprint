@@ -15,7 +15,8 @@
     "@bugprint/core": "workspace:*",
     "@bugprint/sdk": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "demo-api": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
