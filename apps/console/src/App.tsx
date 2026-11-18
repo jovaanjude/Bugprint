@@ -5,19 +5,25 @@ import type { Incident } from '@bugprint/core';
 import { IncidentList } from './screens/IncidentList';
 import { Comparator } from './screens/Comparator';
 import { Timeline } from './screens/Timeline';
+import { Investigate } from './screens/Investigate';
+import { Repro } from './screens/Repro';
 import { ReproChip } from './components/ReproChip';
 
 type Route =
   | { name: 'list' }
   | { name: 'compare'; id: string; fact?: string }
-  | { name: 'run'; id: string; run: 'failing' | 'baseline' };
+  | { name: 'run'; id: string; run: 'failing' | 'baseline' }
+  | { name: 'investigate'; id: string }
+  | { name: 'repro'; id: string };
 
 function parse(hash: string): Route {
   const [path, q] = hash.replace(/^#/, '').split('?');
   const params = new URLSearchParams(q ?? '');
-  const m = /^\/incident\/([^/]+)\/(compare|run)(?:\/(failing|baseline))?/.exec(path ?? '');
+  const m = /^\/incident\/([^/]+)\/(compare|run|investigate|repro)(?:\/(failing|baseline))?/.exec(path ?? '');
   if (!m) return { name: 'list' };
   const id = decodeURIComponent(m[1]!);
+  if (m[2] === 'investigate') return { name: 'investigate', id };
+  if (m[2] === 'repro') return { name: 'repro', id };
   if (m[2] === 'run') return { name: 'run', id, run: (m[3] as 'failing' | 'baseline') ?? 'failing' };
   return { name: 'compare', id, fact: params.get('fact') ?? undefined };
 }
@@ -146,8 +152,18 @@ function IncidentView({ route }: { route: Exclude<Route, { name: 'list' }> }) {
         {tab(`${base}/compare`, 'Run Comparator', route.name === 'compare')}
         {tab(`${base}/run/failing`, 'Failing run', route.name === 'run' && route.run === 'failing')}
         {tab(`${base}/run/baseline`, 'Successful run', route.name === 'run' && route.run === 'baseline', !capsule.baseline)}
+        {tab(`${base}/investigate`, 'Root Cause Explorer', route.name === 'investigate')}
+        {tab(`${base}/repro`, 'Repro', route.name === 'repro')}
       </nav>
-      {route.name === 'compare' ? <Comparator key={capsule.id} capsule={capsule} initialFact={route.fact} /> : <Timeline key={`${capsule.id}-${route.run}`} capsule={capsule} run={route.run} />}
+      {route.name === 'compare' ? (
+        <Comparator key={`${capsule.id}-${route.fact ?? ''}`} capsule={capsule} initialFact={route.fact} />
+      ) : route.name === 'run' ? (
+        <Timeline key={`${capsule.id}-${route.run}`} capsule={capsule} run={route.run} />
+      ) : route.name === 'investigate' ? (
+        <Investigate incident={incident} capsule={capsule} />
+      ) : (
+        <Repro incident={incident} capsule={capsule} />
+      )}
     </div>
   );
 }

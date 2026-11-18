@@ -67,3 +67,49 @@ test('import capsules, list incidents, compare scenario 1', async ({ page }) => 
     await page.screenshot({ path: join(SHOTS, `compare-s${n}.png`) });
   }
 });
+
+test('Root Cause Explorer and Repro screens', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  // Mock the Firebase AI Logic cloud endpoint; tests never call a real model or project.
+  const aiCalls: string[] = [];
+  await page.route(/googleapis\.com/, async (route) => {
+    const url = route.request().url();
+    if (!url.includes(':generateContent')) return route.abort();
+    aiCalls.push(route.request().postData() ?? '');
+    const answer = {
+      hypotheses: [
+        { title: 'Second click races the first payment', mechanism: 'The second click starts attempt 2, which gets 409 while attempt 1 is still processing; the client keeps only the latest attempt and waits forever.', confidence: 'high', evidence: ['F2', 'F4', 'F9'], wouldConfirm: 'Disable Pay while a payment is pending and rerun the repro.' },
+        { title: 'Invented cause', mechanism: 'Cites a fact that does not exist.', confidence: 'medium', evidence: ['F99'], wouldConfirm: 'n/a' },
+      ],
+      missing: ['Server-side payment logs'],
+    };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(answer) }] }, finishReason: 'STOP' }] }) });
+  });
+
+  await page.goto('http://localhost:5174/#/');
+  await page.getByTestId('import-capsule').setInputFiles([join(CAPSULES, 'scenario-1.json')]);
+  await page.getByRole('link', { name: 'Stuck on checkout:pending' }).first().click();
+
+  await page.getByRole('link', { name: 'Root Cause Explorer' }).click();
+  await page.getByTestId('investigate').click();
+  await expect(page.getByTestId('hypothesis')).toHaveCount(1);
+  await expect(page.getByTestId('dropped-note')).toContainText('1 hypothesis was dropped');
+  await expect(page.getByTestId('source-badge')).toContainText(/Cloud|Source not reported/);
+  expect(aiCalls).toHaveLength(1);
+  expect(aiCalls[0]).toContain('F2 ONLY_FAILING'); // the prompt carries the facts
+  expect(aiCalls[0]).not.toContain('asha'); // and nothing unredacted
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: join(SHOTS, 'investigate.png') });
+  await page.locator('[data-evidence="F9"]').click();
+  await expect(page.getByTestId('comparator').locator('[data-highlighted="true"]')).toHaveCount(2);
+
+  await page.getByRole('link', { name: 'Repro' }).click();
+  await expect(page.getByTestId('spec')).toContainText('page.route');
+  await page.getByTestId('mode-regression').click();
+  await expect(page.getByTestId('suggested')).toContainText('order_confirmed');
+  await page.getByTestId('paste-result').fill('REPRODUCED 5/5');
+  await page.getByTestId('record-result').click();
+  await expect(page.locator('[data-repro="reproduced"]').first()).toContainText('5/5');
+  await page.screenshot({ path: join(SHOTS, 'repro.png') });
+});

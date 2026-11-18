@@ -20,6 +20,9 @@ importers:
       '@bugprint/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@bugprint/repro':
+        specifier: workspace:*
+        version: link:../../packages/repro
       firebase:
         specifier: ^13.4.0
         version: 13.4.0(@types/react@19.3.0)(react@19.3.1)

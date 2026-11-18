@@ -1,4 +1,4 @@
-import { getGenerativeModel, InferenceMode, type AI, type GenerativeModel } from 'firebase/ai';
+import { getGenerativeModel, InferenceMode, InferenceSource, type AI, type GenerativeModel } from 'firebase/ai';
 import { compressEvents, formatLine, templateSteps, type BugprintEvent } from '@bugprint/core';
 import { interpretationSchema, parseInterpretation, type Interpretation } from './schemas';
 
@@ -81,7 +81,7 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
       return fallback(events, `on-device model unavailable: ${(err as Error)?.message ?? String(err)}`, startedAt, prompt.length);
     }
     // Defence in depth: if the SDK ever reports a cloud source here, discard the result.
-    if (sdkInferenceSource && sdkInferenceSource !== 'ON_DEVICE') {
+    if (sdkInferenceSource && sdkInferenceSource !== InferenceSource.ON_DEVICE) {
       return fallback(events, `unexpected inference source ${sdkInferenceSource}`, startedAt, prompt.length);
     }
     const parsed = parseInterpretation(text);

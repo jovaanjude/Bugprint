@@ -4,7 +4,8 @@ export type StoredAnalysis = {
   hypotheses: Array<{ title: string; mechanism: string; confidence: 'high' | 'medium' | 'low'; evidence: string[]; wouldConfirm: string }>;
   missing: string[];
   dropped: number;
-  source: 'device' | 'cloud';
+  /** From response.inferenceSource; "unreported" if the SDK did not say. Never guessed. */
+  source: 'device' | 'cloud' | 'unreported';
   sdkInferenceSource?: string;
   reducedContext: boolean;
   latencyMs: number;

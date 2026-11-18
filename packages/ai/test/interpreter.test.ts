@@ -5,6 +5,7 @@ import type { BugprintEvent } from '@bugprint/core';
 const created: Array<{ mode: string }> = [];
 let generate: (...a: unknown[]) => Promise<unknown>;
 vi.mock('firebase/ai', () => ({
+  InferenceSource: { ON_DEVICE: 'on_device', IN_CLOUD: 'in_cloud' },
   InferenceMode: { PREFER_ON_DEVICE: 'prefer_on_device', ONLY_ON_DEVICE: 'only_on_device', PREFER_IN_CLOUD: 'prefer_in_cloud', ONLY_IN_CLOUD: 'only_in_cloud' },
   getGenerativeModel: vi.fn((_ai: unknown, params: { mode: string }) => {
     created.push(params);
@@ -44,9 +45,9 @@ describe('Incident Interpreter routing (hard rule 4)', () => {
   });
 
   it('returns device output with the SDK-reported source', async () => {
-    generate = vi.fn<(...a: unknown[]) => Promise<unknown>>().mockResolvedValue(ok('{"steps":["Click Pay twice"],"failureClass":"stuck-ui","question":""}', 'ON_DEVICE'));
+    generate = vi.fn<(...a: unknown[]) => Promise<unknown>>().mockResolvedValue(ok('{"steps":["Click Pay twice"],"failureClass":"stuck-ui","question":""}', 'on_device'));
     const r = await interpretIncident(makeInterpreterModel({} as never), events);
-    expect(r).toMatchObject({ source: 'device', sdkInferenceSource: 'ON_DEVICE', steps: ['Click Pay twice'] });
+    expect(r).toMatchObject({ source: 'device', sdkInferenceSource: 'on_device', steps: ['Click Pay twice'] });
   });
 
   it('retries once on invalid JSON, then falls back', async () => {
@@ -57,7 +58,7 @@ describe('Incident Interpreter routing (hard rule 4)', () => {
   });
 
   it('discards a result if the SDK ever reports a cloud source', async () => {
-    generate = vi.fn<(...a: unknown[]) => Promise<unknown>>().mockResolvedValue(ok('{"steps":["x"],"failureClass":"unknown","question":""}', 'IN_CLOUD'));
+    generate = vi.fn<(...a: unknown[]) => Promise<unknown>>().mockResolvedValue(ok('{"steps":["x"],"failureClass":"unknown","question":""}', 'in_cloud'));
     const r = await interpretIncident(makeInterpreterModel({} as never), events);
     expect(r.source).toBe('template');
   });

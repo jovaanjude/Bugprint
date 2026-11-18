@@ -22,5 +22,10 @@
   },
   "bin": {
     "bugprint": "src/cli.ts"
-  }
+  },
+  "exports": {
+    ".": "./src/generate.ts",
+    "./generate": "./src/generate.ts"
+  },
+  "main": "src/generate.ts"
 }

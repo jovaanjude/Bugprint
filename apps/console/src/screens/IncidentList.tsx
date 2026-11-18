@@ -90,6 +90,7 @@ export function IncidentList() {
           </label>
         </div>
       </div>
+      {store.kind === 'cloud' && 'reporterSetup' in store && <ReporterSetup setup={(store as unknown as { reporterSetup: { workspaceId: string; ingestKey: string } }).reporterSetup} />}
       {importMsg && (
         <p className="mb-3 rounded-md border border-line bg-panel px-3 py-2 text-[13px]" role="status">
           {importMsg}
@@ -174,5 +175,16 @@ bugprint.outcome('success', 'order_confirmed');`}</pre>
         , or import a capsule file.
       </p>
     </div>
+  );
+}
+
+function ReporterSetup({ setup }: { setup: { workspaceId: string; ingestKey: string } }) {
+  return (
+    <details className="mb-3 rounded-md border border-line bg-panel px-3 py-2 text-[13px]">
+      <summary className="cursor-pointer text-muted">Reporter setup: let an app upload approved capsules to this workspace</summary>
+      <pre className="mt-2 overflow-x-auto rounded border border-line bg-bg p-2 font-mono text-[12px]">{`VITE_BUGPRINT_WORKSPACE_ID=${setup.workspaceId}
+VITE_BUGPRINT_INGEST_KEY=${setup.ingestKey}`}</pre>
+      <p className="mt-1 text-[12px] text-faint">The ingest key only allows creating incidents here, never reading them. App Check protects it in production.</p>
+    </details>
   );
 }
