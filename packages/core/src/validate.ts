@@ -81,6 +81,7 @@ export function validateCapsule(c: unknown): { ok: true; capsule: Capsule } | { 
   else if (fs.kind === 'http-status') (!isStr(fs.method) || !isStr(fs.path) || !isNum(fs.status)) && errs.push('failureSignature: method, path, status required');
   else if (fs.kind === 'stuck') !isStr(fs.mark) && errs.push('failureSignature.mark required');
   else if (fs.kind === 'uncaught') !isStr(fs.messagePattern) && errs.push('failureSignature.messagePattern required');
+  else if (fs.kind === 'duplicate-request') (!isStr(fs.method) || !isStr(fs.path) || !isNum(fs.count)) && errs.push('failureSignature: method, path, count required');
   else if (fs.kind !== 'reported') errs.push(`failureSignature.kind unknown "${String(fs.kind)}"`);
   const rr = c.redaction;
   if (!isObj(rr) || !isStr(rr.rulesetVersion) || !isObj(rr.counts) || !isNum(rr.total) || !Array.isArray(rr.paths)) errs.push('redaction: report required');

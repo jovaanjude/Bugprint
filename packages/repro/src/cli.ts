@@ -12,7 +12,7 @@ import { generateSpec, specFileName, describeSignature, type ReproMode } from '.
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-type Args = { cmd?: string; target?: string; baseUrl: string; mode: ReproMode; runs: number; headed: boolean; workers: number; out?: string };
+type Args = { cmd?: string; target?: string; baseUrl: string; mode: ReproMode; runs: number; headed: boolean; workers: number; out?: string; storageState?: string };
 
 function parseArgs(argv: string[]): Args {
   const a: Args = { baseUrl: 'http://localhost:5173', mode: 'reproduce', runs: 1, headed: false, workers: 1 };
@@ -25,6 +25,7 @@ function parseArgs(argv: string[]): Args {
     else if (x === '--workers') a.workers = Math.max(1, Number(argv[++i]));
     else if (x === '--headed') a.headed = true;
     else if (x === '--out') a.out = argv[++i];
+    else if (x === '--storage-state') a.storageState = resolve(argv[++i]!);
     else pos.push(x);
   }
   a.cmd = pos[0];
@@ -81,7 +82,7 @@ function main() {
   writeFileSync(
     join(dir, 'playwright.config.ts'),
     `import { defineConfig, devices } from '@playwright/test';
-export default defineConfig({ testDir: '.', timeout: 120_000, use: { ...devices['Desktop Chrome'] } });
+export default defineConfig({ testDir: '.', timeout: 120_000, use: { ...devices['Desktop Chrome']${args.storageState ? `, storageState: ${JSON.stringify(args.storageState)}` : ''} } });
 `,
   );
 

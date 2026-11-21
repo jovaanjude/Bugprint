@@ -51,6 +51,8 @@ export function titleFor(c: Capsule): string {
       return `Console error: ${unescapePattern(s.pattern)}`;
     case 'uncaught':
       return `Uncaught: ${unescapePattern(s.messagePattern)}`;
+    case 'duplicate-request':
+      return `${s.operation ?? `${s.method} ${s.path}`} sent ${s.count}× (duplicate submit)`;
     case 'reported':
       return `Reported problem in ${c.failing.flow}`;
   }
@@ -60,6 +62,7 @@ export function failureClassFor(c: Capsule): string {
   if (c.interpretation?.failureClass && c.interpretation.failureClass !== 'unknown') return c.interpretation.failureClass;
   const s = c.failureSignature;
   if (s.kind === 'stuck') return 'stuck-ui';
+  if (s.kind === 'duplicate-request') return 'wrong-data';
   if (s.kind === 'http-status') return 'http-error';
   if (s.kind === 'console-error' || s.kind === 'uncaught') return 'client-error';
   return 'unknown';

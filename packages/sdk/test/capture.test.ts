@@ -79,3 +79,18 @@ describe('capture', () => {
     expect(bugprint.events().at(-1)).toMatchObject({ type: 'error', message: 'Add to cart failed: 500' });
   });
 });
+
+describe('GraphQL and path navigation', () => {
+  it('records the operation name and type for declared GraphQL endpoints, never variables', async () => {
+    bugprint.configure({});
+    (bugprint as unknown as { opts: { graphql: string[] } }).opts.graphql = ['/admin-api'];
+    await fetch('/admin-api', { method: 'POST', body: JSON.stringify({ operationName: 'CreateCollection', query: 'mutation CreateCollection($input: X!) { createCollection(input: $input) { id } }', variables: { input: { name: 'secret name' } } }) });
+    const ev = bugprint.events().filter((e) => e.type === 'request').at(-1)!;
+    expect(ev).toMatchObject({ path: '/admin-api', operation: 'CreateCollection', operationType: 'mutation' });
+    expect(JSON.stringify(ev)).not.toContain('secret name');
+  });
+  it('records pushState navigation', () => {
+    history.pushState({}, '', '/dashboard/collections/42');
+    expect(bugprint.events().at(-1)).toMatchObject({ type: 'nav', route: '/dashboard/collections/:id' });
+  });
+});

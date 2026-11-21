@@ -12,6 +12,8 @@ export type RecordedResponse = {
   /** Regex source for the path pattern (":id" segments become [^/]+). */
   pattern: string;
   path: string;
+  /** GraphQL operation name: requests to one endpoint are told apart by it. */
+  operation?: string;
   /**
    * fulfil  = answer with the recorded status/body after the recorded latency
    * pass    = forward to the local server after the recorded latency (2xx with no recorded body)
@@ -79,10 +81,17 @@ function failureEventTime(events: BugprintEvent[], sig: FailureSignature): numbe
         return e.type === 'error' && (e.level === 'uncaught' || e.level === 'rejection') && new RegExp(sig.messagePattern).test(e.message);
       case 'http-status':
         return e.type === 'request' && e.method === sig.method && e.path === sig.path && e.status === sig.status;
+      case 'duplicate-request':
+        return false;
       default:
         return false;
     }
   });
+  if (sig.kind === 'duplicate-request') {
+    const reqs = events.filter((e) => e.type === 'request' && e.method === sig.method && e.path === sig.path && (e.operation ?? undefined) === sig.operation);
+    const last = reqs[Math.min(reqs.length, sig.count) - 1];
+    return last?.type === 'request' ? (last.end ?? last.t) : undefined;
+  }
   if (!ev) return undefined;
   return ev.type === 'request' ? (ev.end ?? ev.t) : ev.t;
 }
@@ -96,7 +105,7 @@ export function planRepro(capsule: Capsule): ReproPlan {
     .filter((e): e is RequestEvent => e.type === 'request' && e.path.startsWith('/')) // same-origin only
     .map((e) => {
       const latencyMs = e.end !== undefined ? Math.round(e.end - e.t) : 0;
-      const base = { method: e.method, path: e.path, pattern: patternRegex(e.path), latencyMs, contentType: e.contentType ?? 'application/json' };
+      const base = { method: e.method, path: e.path, ...(e.operation ? { operation: e.operation } : {}), pattern: patternRegex(e.path), latencyMs, contentType: e.contentType ?? 'application/json' };
       if (e.status === undefined) return { ...base, action: 'hang' as const, status: 0 };
       if (e.status === 0) return { ...base, action: 'abort' as const, status: 0 };
       if (e.resBody !== undefined || e.status >= 300) return { ...base, action: 'fulfil' as const, status: e.status, ...(e.resBody !== undefined ? { body: e.resBody } : {}) };
@@ -148,6 +157,8 @@ export function describeSignature(s: FailureSignature): string {
       return `uncaught error matching /${s.messagePattern}/`;
     case 'http-status':
       return `${s.method} ${s.path} responds ${s.status}`;
+    case 'duplicate-request':
+      return `${s.operation ? `GraphQL mutation ${s.operation}` : `${s.method} ${s.path}`} is sent ${s.count} times within a second`;
     case 'reported':
       return 'reported without an observable failure';
   }
@@ -203,10 +214,10 @@ const START_ROUTE = ${JSON.stringify(plan.startRoute)};
 const WAIT_MS = ${plan.waitMs};
 const ABORT_GRACE_MS = 5_000;
 const SIGNATURE = ${JSON.stringify(plan.signature)} as const;
-const SIGNATURE_PATH_RE = ${JSON.stringify(plan.signature.kind === 'http-status' ? patternRegex(plan.signature.path) : '')};
+const SIGNATURE_PATH_RE = ${JSON.stringify(plan.signature.kind === 'http-status' || plan.signature.kind === 'duplicate-request' ? patternRegex(plan.signature.path) : '')};
 const SUGGESTED = ${JSON.stringify(suggested)} as { kind: 'outcome'; label: string } | { kind: 'mark'; name: string } | null;
 
-type Recorded = { method: string; pattern: string; path: string; action: 'fulfil' | 'pass' | 'hang' | 'abort'; status: number; latencyMs: number; contentType: string; body?: unknown };
+type Recorded = { method: string; pattern: string; path: string; operation?: string; action: 'fulfil' | 'pass' | 'hang' | 'abort'; status: number; latencyMs: number; contentType: string; body?: unknown };
 type Target = { testid?: string; role?: string; name?: string; css: string };
 type Action =
   | { kind: 'click'; gapMs: number; target: Target; force: boolean; label: string }
@@ -229,15 +240,17 @@ function startUrl(): string {
 async function replayNetwork(page: Page) {
   const origin = new URL(BASE_URL).origin;
   const seen = new Map<string, number>();
-  const matchFor = (method: string, pathname: string) => RECORDED.filter((r) => r.method === method && new RegExp(r.pattern).test(pathname));
+  const matchFor = (method: string, pathname: string, op: string | undefined) =>
+    RECORDED.filter((r) => r.method === method && new RegExp(r.pattern).test(pathname) && (r.operation ?? undefined) === op);
   await page.route(
     (url) => url.origin === origin && RECORDED.some((r) => new RegExp(r.pattern).test(url.pathname)),
     async (route: Route) => {
       const req = route.request();
       const pathname = new URL(req.url()).pathname;
-      const candidates = matchFor(req.method(), pathname);
+      const op = operationOf(req.postData());
+      const candidates = matchFor(req.method(), pathname, op);
       if (!candidates.length) return route.continue();
-      const key = req.method() + ' ' + candidates[0]!.pattern;
+      const key = req.method() + ' ' + candidates[0]!.pattern + ' ' + (op ?? '');
       const i = seen.get(key) ?? 0;
       seen.set(key, i + 1);
       const rec = candidates[i];
@@ -262,6 +275,7 @@ async function replayNetwork(page: Page) {
 
 function locate(page: Page, t: Target) {
   if (t.testid) return page.getByTestId(t.testid);
+  if (/^#[A-Za-z][\w-]*$/.test(t.css)) return page.locator(t.css); // a stable element id
   if (t.role && t.name) return page.getByRole(t.role as Parameters<Page['getByRole']>[0], { name: t.name, exact: true });
   return page.locator(t.css);
 }
@@ -284,10 +298,29 @@ async function replayActions(page: Page) {
   }
 }
 
-type Observed = { consoleErrors: string[]; pageErrors: string[]; responses: Array<{ method: string; path: string; status: number }> };
+type Observed = {
+  consoleErrors: string[];
+  pageErrors: string[];
+  responses: Array<{ method: string; path: string; status: number }>;
+  requests: Array<{ method: string; path: string; operation?: string }>;
+};
+
+/** GraphQL operation name of a request body (to tell requests to one endpoint apart). */
+function operationOf(body: string | null): string | undefined {
+  if (!body) return undefined;
+  try {
+    const b = JSON.parse(body) as { operationName?: unknown; query?: unknown };
+    if (typeof b.operationName === 'string') return b.operationName;
+    const m = typeof b.query === 'string' ? /^\s*(?:query|mutation|subscription)\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(b.query) : null;
+    return m?.[1];
+  } catch {
+    return undefined;
+  }
+}
 
 function observe(page: Page): Observed {
-  const o: Observed = { consoleErrors: [], pageErrors: [], responses: [] };
+  const o: Observed = { consoleErrors: [], pageErrors: [], responses: [], requests: [] };
+  page.on('request', (r) => o.requests.push({ method: r.method(), path: new URL(r.url()).pathname, operation: operationOf(r.postData()) }));
   page.on('console', (m) => m.type() === 'error' && o.consoleErrors.push(m.text()));
   page.on('pageerror', (e) => o.pageErrors.push(e.message));
   page.on('response', (r) => o.responses.push({ method: r.request().method(), path: new URL(r.url()).pathname, status: r.status() }));
@@ -303,7 +336,7 @@ const sdkEvents = (page: Page) =>
 
 /** Whether the recorded failure signature has been observed in this run. */
 async function signatureSeen(page: Page, o: Observed): Promise<boolean> {
-  const s = SIGNATURE as { kind: string; pattern?: string; messagePattern?: string; mark?: string; method?: string; path?: string; status?: number };
+  const s = SIGNATURE as { kind: string; pattern?: string; messagePattern?: string; mark?: string; method?: string; path?: string; status?: number; operation?: string; count?: number };
   switch (s.kind) {
     case 'console-error':
       return o.consoleErrors.some((m) => new RegExp(s.pattern!).test(m));
@@ -312,6 +345,10 @@ async function signatureSeen(page: Page, o: Observed): Promise<boolean> {
     case 'http-status': {
       const re = new RegExp(SIGNATURE_PATH_RE);
       return o.responses.some((r) => r.method === s.method && re.test(r.path) && r.status === s.status);
+    }
+    case 'duplicate-request': {
+      const re = new RegExp(SIGNATURE_PATH_RE);
+      return o.requests.filter((r) => r.method === s.method && re.test(r.path) && r.operation === s.operation).length >= s.count!;
     }
     case 'stuck': {
       const evs = await sdkEvents(page);

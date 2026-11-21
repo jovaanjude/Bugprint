@@ -21,6 +21,8 @@ export type InitOptions = {
     /** State keys accepted by bugprint.state(). */
     state?: string[];
   };
+  /** Same-origin GraphQL endpoints: their requests record the operation name and type (never variables). */
+  graphql?: string[];
   /** Ring buffer limits for the current tab. */
   maxEvents?: number;
   bufferMinutes?: number;
@@ -70,6 +72,7 @@ class Bugprint {
     ignoreUrls: DEFAULT_IGNORE_URLS,
     ignoreConsole: DEFAULT_IGNORE_CONSOLE,
     allow: { bodies: [], state: [] },
+    graphql: [],
   };
   private buf: BugprintEvent[] = [];
   private past = new Map<string, BugprintEvent[]>();
@@ -312,9 +315,11 @@ class Bugprint {
     const url = new URL(rawUrl, location.href);
     const allowBody = url.origin === location.origin && isAllowlisted(url.pathname, this.opts.allow.bodies);
     const reqBody = allowBody && body !== undefined ? tryJson(body) : undefined;
+    const gql = url.origin === location.origin && isAllowlisted(url.pathname, this.opts.graphql) && body !== undefined ? graphqlOperation(body) : undefined;
     const ev = this.push<RequestEvent>({
       type: 'request',
       requestId,
+      ...(gql ?? {}),
       method: method.toUpperCase(),
       path: url.origin === location.origin ? pathPattern(url.pathname) : `${url.host}${pathPattern(url.pathname)}`,
       queryKeys: [...new Set(url.searchParams.keys())],
@@ -376,6 +381,14 @@ class Bugprint {
     );
     window.addEventListener('hashchange', () => this.nav());
     window.addEventListener('popstate', () => this.nav());
+    // Path-based routers navigate with history.pushState/replaceState, which fire no event.
+    for (const m of ['pushState', 'replaceState'] as const) {
+      const orig = history[m].bind(history);
+      history[m] = (...args: Parameters<History['pushState']>) => {
+        orig(...args);
+        this.nav();
+      };
+    }
     window.addEventListener('pagehide', () => void this.flush());
     window.addEventListener('error', (e) =>
       this.push({ type: 'error', level: 'uncaught', message: String(e.message), stack: shortStack(e.error) }),
@@ -433,6 +446,17 @@ function currentEnv(): CapsuleEnv {
   const browser = chrome ? `Chrome ${chrome[1]}` : /Firefox\/(\d+)/.test(ua) ? `Firefox ${/Firefox\/(\d+)/.exec(ua)![1]}` : 'Other';
   const os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : 'Other';
   return { browser, os, viewport: [window.innerWidth, window.innerHeight], locale: navigator.language };
+}
+
+/** GraphQL operation name and type from a request body. Only these two identifiers are kept. */
+function graphqlOperation(body: string): { operation: string; operationType: 'query' | 'mutation' | 'subscription' } | undefined {
+  const b = tryJson(body) as { operationName?: unknown; query?: unknown } | undefined;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return undefined;
+  const q = typeof b.query === 'string' ? b.query : '';
+  const m = /^\s*(query|mutation|subscription)\b\s*([A-Za-z_][A-Za-z0-9_]*)?/.exec(q.replace(/^\s*(#[^\n]*\n\s*)*/, ''));
+  const name = typeof b.operationName === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,80}$/.test(b.operationName) ? b.operationName : m?.[2];
+  if (!name) return undefined;
+  return { operation: name, operationType: (m?.[1] as 'query' | 'mutation' | 'subscription') ?? 'query' };
 }
 
 function tryJson(txt: string): unknown {

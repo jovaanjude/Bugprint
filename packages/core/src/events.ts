@@ -28,6 +28,9 @@ export type RequestEvent = Base & {
   /** undefined while in flight; 0 on network error */
   status?: number;
   end?: number;
+  /** GraphQL operation name and type, for endpoints declared as GraphQL (code identifiers, not user data). */
+  operation?: string;
+  operationType?: 'query' | 'mutation' | 'subscription';
   reqBody?: unknown;
   resBody?: unknown;
   contentType?: string;
@@ -87,7 +90,7 @@ export function signature(e: BugprintEvent): string {
     case 'nav':
       return `nav:${e.route}`;
     case 'request':
-      return `req:${e.method} ${e.path}:${statusClass(e.status)}`;
+      return `req:${e.method} ${e.path}${e.operation ? ` ${e.operation}` : ''}:${statusClass(e.status)}`;
     case 'mark':
       return `mark:${e.name}`;
     case 'flow':

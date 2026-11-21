@@ -40,7 +40,7 @@ const secs = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
 const dur = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
 const statusText = (r: RequestEvent) => (r.status === undefined ? 'no response yet' : r.status === 0 ? 'network error (aborted)' : String(r.status));
 const label = (e: ClickEvent) => (e.selectors.name ? `"${e.selectors.name}"` : describeTarget(e.selectors));
-const reqLabel = (r: RequestEvent) => `${r.method} ${r.path}`;
+const reqLabel = (r: RequestEvent) => `${r.method} ${r.path}${r.operation ? ` ${r.operation}` : ''}`;
 const lastT = (events: BugprintEvent[]) => events.reduce((m, e) => Math.max(m, e.t, e.type === 'request' ? (e.end ?? 0) : 0), 0);
 
 /** The first click after `from` in the run (by position). */

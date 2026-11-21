@@ -75,3 +75,17 @@ describe('buildCapsule', () => {
     if (!v.ok) expect(v.errors.join('\n')).toMatch(/never carry a value[\s\S]*headers must never/);
   });
 });
+
+describe('duplicate-request signature', () => {
+  const r = (id: string, t: number, op?: string, type: 'query' | 'mutation' = 'mutation'): BugprintEvent => ({
+    id, t, type: 'request', requestId: id, method: 'POST', path: '/admin-api', queryKeys: [], status: 200, end: t + 50,
+    ...(op ? { operation: op, operationType: type } : {}),
+  });
+  it('finds a GraphQL mutation sent twice within a second', () => {
+    expect(deriveFailureSignature([r('a', 0, 'GetCollections', 'query'), r('b', 5, 'GetCollections', 'query'), r('c', 100, 'CreateCollection'), r('d', 180, 'CreateCollection')]))
+      .toEqual({ kind: 'duplicate-request', method: 'POST', path: '/admin-api', operation: 'CreateCollection', count: 2 });
+  });
+  it('ignores repeated queries and mutations far apart', () => {
+    expect(deriveFailureSignature([r('a', 0, 'GetX', 'query'), r('b', 5, 'GetX', 'query'), r('c', 100, 'CreateX'), r('d', 5000, 'CreateX')]).kind).toBe('reported');
+  });
+});

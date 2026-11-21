@@ -29,7 +29,7 @@ export function alignable(e: BugprintEvent): boolean {
 export function eventKey(e: BugprintEvent): string {
   switch (e.type) {
     case 'request':
-      return `req:${e.method} ${e.path}`;
+      return `req:${e.method} ${e.path}${e.operation ? ` ${e.operation}` : ''}`;
     case 'input':
       return `input:${describeTarget(e.selectors)}`;
     default:

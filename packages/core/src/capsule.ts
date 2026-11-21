@@ -11,6 +11,8 @@ export type FailureSignature =
   | { kind: 'http-status'; method: string; path: string; status: number }
   | { kind: 'stuck'; mark: string }
   | { kind: 'uncaught'; messagePattern: string }
+  /** The same mutating request (or GraphQL mutation) sent more than once within a second. */
+  | { kind: 'duplicate-request'; method: string; path: string; operation?: string; count: number }
   /** Reported by a person with no observable failure in the events. A repro cannot assert it. */
   | { kind: 'reported' };
 

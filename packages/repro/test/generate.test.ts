@@ -80,3 +80,25 @@ describe('generateSpec', () => {
     expect(new RegExp(patternRegex('/api/cart/items/:id')).test('/api/cart/items')).toBe(false);
   });
 });
+
+describe('duplicate-request repro', () => {
+  const ev = (id: string, t: number, extra: Record<string, unknown>) => ({ id, t, ...extra }) as unknown as BugprintEvent;
+  const events: BugprintEvent[] = [
+    ev('n', T, { type: 'nav', route: '/dashboard/collections/new', initial: true }),
+    ev('i', T + 100, { type: 'input', selectors: { css: '#field-name', role: 'textbox', name: 'Name' }, inputType: 'text', valueLength: 12 }),
+    ev('c1', T + 200, { type: 'click', selectors: { role: 'button', name: 'Create', css: 'button' } }),
+    ev('r1', T + 205, { type: 'request', requestId: 'f1', method: 'POST', path: '/admin-api', operation: 'CreateCollection', operationType: 'mutation', queryKeys: [], status: 200, end: T + 400 }),
+    ev('c2', T + 290, { type: 'click', selectors: { role: 'button', name: 'Create', css: 'button' } }),
+    ev('r2', T + 295, { type: 'request', requestId: 'f2', method: 'POST', path: '/admin-api', operation: 'CreateCollection', operationType: 'mutation', queryKeys: [], status: 200, end: T + 480 }),
+  ];
+  const cap = buildCapsule({ appId: 'vendure', env, events, id: 'cap_dup', salt: 's', now: 1 });
+  it('asserts the mutation count and matches responses by operation', () => {
+    expect(cap.failureSignature).toEqual({ kind: 'duplicate-request', method: 'POST', path: '/admin-api', operation: 'CreateCollection', count: 2 });
+    const plan = planRepro(cap);
+    expect(plan.recorded.map((r) => r.operation)).toEqual(['CreateCollection', 'CreateCollection']);
+    expect(plan.actions.map((a) => (a.kind === 'click' ? a.force : null))).toEqual([null, false, true]);
+    const src = generateSpec(cap);
+    expect(src).toContain('GraphQL mutation CreateCollection is sent 2 times within a second');
+    expect(src).toContain("case 'duplicate-request'");
+  });
+});
