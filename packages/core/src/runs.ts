@@ -28,7 +28,10 @@ export function segmentRuns(events: BugprintEvent[]): RawRun[] {
     let outcome: RawRun['outcome'] = 'unknown';
     if (tail.some(isFailureEvent)) outcome = 'failure';
     else if (outcomeEv?.type === 'outcome') outcome = outcomeEv.outcome;
-    return { flow: flowEv?.type === 'flow' ? flowEv.name : 'unknown', outcome, events: evs };
+    // Without flow markers, a run's flow is its start route (docs: "start route plus flow markers").
+    const startNav = evs.find((e) => e.type === 'nav');
+    const flow = flowEv?.type === 'flow' ? flowEv.name : startNav?.type === 'nav' ? `route:${startNav.route}` : 'unknown';
+    return { flow, outcome, events: evs };
   });
 }
 

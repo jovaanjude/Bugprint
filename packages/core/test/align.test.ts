@@ -111,3 +111,20 @@ it('pairs the first of two candidate requests on a tie (timeout then retry)', ()
   const first = an.facts.find((f) => f.id === an.firstDivergence!.factId)!;
   expect(first).toMatchObject({ type: 'STATUS_DIFF', text: 'POST /api/pay 200 (baseline) vs network error (aborted) (failing) (baseline 399 ms, failing 10.0 s)' });
 });
+
+describe('apps without flow markers or outcomes', () => {
+  it('uses the start route as the flow and accepts a run with no failure as the baseline', async () => {
+    const { segmentRuns, candidatesFromSessions } = await import('../src');
+    const nav = (id: string, t: number): BugprintEvent => ({ id, t, type: 'nav', route: '/dashboard/collections/new', initial: true });
+    const mut = (id: string, t: number): BugprintEvent => ({ id, t, type: 'request', requestId: id, method: 'POST', path: '/admin-api', operation: 'CreateCollection', operationType: 'mutation', queryKeys: [], status: 200, end: t + 100 });
+    const okRun = [nav('a', 0), click(10, 'create'), mut('b', 12)];
+    const dupRun = [nav('c', 5000), click(5010, 'create'), mut('d', 5012), click(5090, 'create'), mut('e', 5092)];
+    const runs = segmentRuns([...okRun, ...dupRun]);
+    expect(runs.map((r) => [r.flow, r.outcome])).toEqual([['route:/dashboard/collections/new', 'unknown'], ['route:/dashboard/collections/new', 'unknown']]);
+    const m = findBaseline(runs[1]!, candidatesFromSessions([[...okRun, ...dupRun]], runs[1]));
+    expect(m.baseline).toMatchObject({ outcomeEvidence: 'no-failure-observed' });
+    // An earlier run that itself duplicated is not a baseline.
+    const m2 = findBaseline(runs[1]!, candidatesFromSessions([[...dupRun.map((e) => ({ ...e, id: e.id + 'x', t: e.t - 5000 })), ...dupRun]], runs[1]));
+    expect(m2.baseline).toBeNull();
+  });
+});

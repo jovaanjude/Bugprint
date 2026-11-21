@@ -4,7 +4,12 @@ export const CAPSULE_VERSION = 1 as const;
 
 /** A run inside a capsule. Event times (t, end) are ms since t0 (the page load that started the run). */
 export type Run = { flow: string; outcome: 'success' | 'failure'; t0: number; events: BugprintEvent[] };
-export type BaselineRun = Run & { source: 'local-buffer' | 'team-library'; similarity?: number };
+export type BaselineRun = Run & {
+  source: 'local-buffer' | 'team-library';
+  similarity?: number;
+  /** "reported": the app reported a success outcome. "no-failure-observed": the app reports no outcomes and the run showed no failure. */
+  outcomeEvidence?: 'reported' | 'no-failure-observed';
+};
 
 export type FailureSignature =
   | { kind: 'console-error'; pattern: string }

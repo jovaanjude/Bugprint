@@ -105,7 +105,7 @@ export function Comparator({ capsule, initialFact }: { capsule: Capsule; initial
 
   const baselineLine = baseline
     ? baseline.source === 'local-buffer'
-      ? `Matched from this browser's history${baseline.similarity !== undefined ? `, similarity ${baseline.similarity.toFixed(2)}` : ''}`
+      ? `Matched from this browser's history${baseline.similarity !== undefined ? `, similarity ${baseline.similarity.toFixed(2)}` : ''}${baseline.outcomeEvidence === 'no-failure-observed' ? ' (the app reports no outcomes; this run showed no failure)' : ''}`
       : `Matched from the team baseline library${baseline.similarity !== undefined ? `, similarity ${baseline.similarity.toFixed(2)}` : ''}`
     : null;
 
