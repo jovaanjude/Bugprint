@@ -44,14 +44,14 @@ export function Timeline({ capsule, run }: { capsule: Capsule; run: 'failing' | 
               <svg className="absolute inset-0" width={width} height={scale.height} aria-hidden>
                 <line x1={AXIS - 8} x2={AXIS - 8} y1={0} y2={scale.height} stroke="#233040" />
                 {scale.ticks.map((tk) => (
-                  <text key={tk.y} x={AXIS - 14} y={tk.y + 3} textAnchor="end" fontSize={10.5} fill="#66758a" fontFamily="JetBrains Mono, monospace">
+                  <text key={tk.y} x={AXIS - 14} y={tk.y + 3} textAnchor="end" fontSize={10.5} fill="#7d8ba0" fontFamily="JetBrains Mono, monospace">
                     {(tk.t / 1000).toFixed(2)}s
                   </text>
                 ))}
                 {scale.breaks.map((b, i) => (
                   <g key={i}>
                     <line x1={AXIS - 8} x2={width} y1={b.y} y2={b.y} stroke="#233040" strokeDasharray="2 4" />
-                    <text x={AXIS} y={b.y - 3} fontSize={10.5} fill="#66758a" fontFamily="JetBrains Mono, monospace">
+                    <text x={AXIS} y={b.y - 3} fontSize={10.5} fill="#7d8ba0" fontFamily="JetBrains Mono, monospace">
                       +{fmtDur(b.dt)}
                     </text>
                   </g>

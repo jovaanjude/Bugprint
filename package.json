@@ -9,7 +9,7 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "repro:m0": "pnpm --filter @bugprint/repro m0",
-    "eval": "echo \"eval arrives in M5\"",
+    "eval": "tsx eval/run.ts",
     "bugprint": "tsx packages/repro/src/cli.ts",
     "build:hosting": "node scripts/build-hosting.mjs",
     "deploy": "pnpm build:hosting && firebase deploy",

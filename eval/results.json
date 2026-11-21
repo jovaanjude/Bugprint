@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-18T20:25:18.045Z",
+  "runsPerScenario": 10,
+  "reproRunsPerCapsule": 1,
+  "durationMin": 40.8,
+  "scenarios": [
+    {
+      "scenario": 1,
+      "title": "Double pay (planted)",
+      "runs": 10,
+      "matchedBaseline": 10,
+      "firstDivergenceCorrect": 9,
+      "reproduced": 10,
+      "fixedBuildNotReproduced": 10,
+      "reproTried": 10,
+      "misses": [
+        "s1-r7.json: got ORDER click \"Cart (1)\" at t=0.17s while POST /api/cart/items was in flight (failing); the matched successful run clicked after it completed"
+      ]
+    },
+    {
+      "scenario": 2,
+      "title": "Expired token (planted)",
+      "runs": 10,
+      "matchedBaseline": 10,
+      "firstDivergenceCorrect": 10,
+      "reproduced": 10,
+      "fixedBuildNotReproduced": 0,
+      "reproTried": 10,
+      "misses": []
+    },
+    {
+      "scenario": 3,
+      "title": "Server error (planted)",
+      "runs": 10,
+      "matchedBaseline": 10,
+      "firstDivergenceCorrect": 10,
+      "reproduced": 10,
+      "fixedBuildNotReproduced": 10,
+      "reproTried": 10,
+      "misses": []
+    },
+    {
+      "scenario": 4,
+      "title": "Stale state (planted)",
+      "runs": 10,
+      "matchedBaseline": 10,
+      "firstDivergenceCorrect": 10,
+      "reproduced": 10,
+      "fixedBuildNotReproduced": 10,
+      "reproTried": 10,
+      "misses": []
+    },
+    {
+      "scenario": 5,
+      "title": "Timeout (planted)",
+      "runs": 10,
+      "matchedBaseline": 10,
+      "firstDivergenceCorrect": 10,
+      "reproduced": 10,
+      "fixedBuildNotReproduced": 10,
+      "reproTried": 10,
+      "misses": []
+    }
+  ],
+  "redaction": {
+    "corpusFixtures": 5,
+    "corpusLeaks": [],
+    "capsuleLeaks": []
+  },
+  "notMeasuredHere": [
+    "Gemini Nano steps vs scripted actions (needs Chrome with the on-device model)",
+    "AI latency by source (needs a configured Firebase project)"
+  ]
+}

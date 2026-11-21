@@ -12,3 +12,4 @@ eval/capsules/
 eval/screenshots/
 packages/repro/.runs/
 dist/
+eval/runs/
