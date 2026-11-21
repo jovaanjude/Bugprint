@@ -13,3 +13,4 @@ eval/screenshots/
 packages/repro/.runs/
 dist/
 eval/runs/
+eval/real-bug/auth.json

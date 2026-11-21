@@ -102,7 +102,14 @@ eval/            scenario runner, redaction corpus, results
 
 ## Real open-source bug
 
-_In progress:_ [vendurehq/vendure#5707](https://github.com/vendurehq/vendure/issues/5707) — double-clicking **Create** in the Vendure dashboard creates the entity twice (GPLv3, open at the time of writing). The write-up, the SDK diff (`eval/real-bug/`) and measured results will be added here, including an honest note if any step does not work.
+[vendurehq/vendure#5707](https://github.com/vendurehq/vendure/issues/5707): double-clicking **Create** in the Vendure dashboard creates the entity twice (GPLv3; still open, no upstream fix, at the time of the study). With the BUGPRINT SDK added to the dashboard (three lines, [`eval/real-bug/vendure-sdk.patch`](eval/real-bug/vendure-sdk.patch)), a double click created two collections. The capsule matched an earlier successful run (similarity 0.85), and the first divergence was "the failing run clicks Create again 196 ms later", with both `CreateCollection` mutations in flight together.
+
+| Vendure master `71a77cc` | Result |
+|---|---|
+| bug present | **REPRODUCED 3/3**, then **5/5** |
+| with the fix the issue describes (applied by us, not upstream) | **NOT REPRODUCED 0/3**; regression test **PASSED 3/3** |
+
+Full write-up, the capsule and both patches: [`eval/real-bug/`](eval/real-bug/README.md). The study also exposed a generator bug, now fixed and tested.
 
 ## Planted demo scenarios
 

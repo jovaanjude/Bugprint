@@ -1,0 +1,48 @@
+diff --git a/packages/dashboard/src/lib/framework/page/use-detail-page.ts b/packages/dashboard/src/lib/framework/page/use-detail-page.ts
+index 60ab050..f018fbd 100644
+--- a/packages/dashboard/src/lib/framework/page/use-detail-page.ts
++++ b/packages/dashboard/src/lib/framework/page/use-detail-page.ts
+@@ -11,7 +11,7 @@ import {
+ import { useParams, useRouter } from '@tanstack/react-router';
+ import { ResultOf, VariablesOf } from 'gql.tada';
+ import { DocumentNode } from 'graphql';
+-import { FormEvent, useMemo } from 'react';
++import { FormEvent, useMemo, useRef } from 'react';
+ import { UseFormReturn } from 'react-hook-form';
+ 
+ import { NEW_ENTITY_PATH } from '../../constants.js';
+@@ -400,6 +400,10 @@ export function useDetailPage<
+         onError,
+     });
+ 
++    // Fix for #5707 as described in the issue (applied for the BUGPRINT study, not an upstream commit):
++    // a synchronous guard so a second submit cannot start another create while one is running.
++    const creatingRef = useRef(false);
++
+     const document = isNew ? (createDocument ?? updateDocument) : updateDocument;
+     const { form, submitHandler } = useGeneratedForm({
+         document,
+@@ -415,7 +419,13 @@ export function useDetailPage<
+             if (isNew) {
+                 const finalInput = transformCreateInput?.(filteredValues) ?? filteredValues;
+                 const variables = { input: finalInput } as VariablesOf<C>;
+-                createMutation.mutate(transformCreateVariables?.(variables) ?? variables);
++                if (creatingRef.current || createMutation.isPending) return;
++                creatingRef.current = true;
++                createMutation.mutate(transformCreateVariables?.(variables) ?? variables, {
++                    onSettled: () => {
++                        creatingRef.current = false;
++                    },
++                });
+             } else {
+                 // When the page opts in via `sendOnlyChangedFields`, send only the fields the user
+                 // actually changed (plus non-nullable fields, which `changedFields` always
+@@ -443,7 +453,7 @@ export function useDetailPage<
+         form: form as any,
+         submitHandler,
+         entity,
+-        isPending: updateMutation.isPending || detailQuery?.isPending,
++        isPending: createMutation.isPending || updateMutation.isPending || detailQuery?.isPending,
+         refreshEntity: detailQuery.refetch,
+         resetForm,
+     };

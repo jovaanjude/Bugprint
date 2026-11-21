@@ -102,3 +102,11 @@ describe('duplicate-request repro', () => {
     expect(src).toContain("case 'duplicate-request'");
   });
 });
+
+it('emits regexes and escapes intact (template literal escaping)', () => {
+  const src = generateSpec(buildCapsule({ appId: 'x', env, events: doublePayEvents(T, true), id: 'cap_esc', salt: 's', now: 1 }));
+  expect(src).toContain(String.raw`/^\s*(?:query|mutation|subscription)\s+([A-Za-z_][A-Za-z0-9_]*)/`);
+  expect(src).toContain(String.raw`/^#[A-Za-z][\w-]*$/`);
+  expect(src).toContain(String.raw`'\u0000'`);
+  expect(src).not.toMatch(/\u0000/); // no literal NUL byte in the file
+});

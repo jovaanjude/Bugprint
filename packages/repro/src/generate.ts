@@ -238,7 +238,7 @@ function startUrl(): string {
 
 /** Recorded paths are same-origin ("/api/x") or host-qualified ("api.example.com/x"). */
 function keyFor(recordedPath: string, url: URL): string {
-  if (recordedPath.startsWith('/')) return url.origin === new URL(BASE_URL).origin ? url.pathname : '\u0000';
+  if (recordedPath.startsWith('/')) return url.origin === new URL(BASE_URL).origin ? url.pathname : '\\u0000';
   return url.host + url.pathname;
 }
 
@@ -281,7 +281,7 @@ async function replayNetwork(page: Page) {
 
 function locate(page: Page, t: Target) {
   if (t.testid) return page.getByTestId(t.testid);
-  if (/^#[A-Za-z][\w-]*$/.test(t.css)) return page.locator(t.css); // a stable element id
+  if (/^#[A-Za-z][\\w-]*$/.test(t.css)) return page.locator(t.css); // a stable element id
   if (t.role && t.name) return page.getByRole(t.role as Parameters<Page['getByRole']>[0], { name: t.name, exact: true });
   return page.locator(t.css);
 }
@@ -317,7 +317,7 @@ function operationOf(body: string | null): string | undefined {
   try {
     const b = JSON.parse(body) as { operationName?: unknown; query?: unknown };
     if (typeof b.operationName === 'string') return b.operationName;
-    const m = typeof b.query === 'string' ? /^\s*(?:query|mutation|subscription)\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(b.query) : null;
+    const m = typeof b.query === 'string' ? /^\\s*(?:query|mutation|subscription)\\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(b.query) : null;
     return m?.[1];
   } catch {
     return undefined;

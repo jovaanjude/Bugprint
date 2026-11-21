@@ -1,0 +1,741 @@
+{
+  "version": 1,
+  "id": "cap_8c4b16189729",
+  "createdAt": 1795240938450,
+  "app": {
+    "appId": "vendure-dashboard"
+  },
+  "env": {
+    "browser": "Chrome 159",
+    "os": "Windows",
+    "viewport": [
+      1280,
+      720
+    ],
+    "locale": "en-US"
+  },
+  "failing": {
+    "flow": "route:/dashboard/collections/new",
+    "outcome": "failure",
+    "t0": 1795240932011,
+    "events": [
+      {
+        "id": "3n0f-1",
+        "t": 0,
+        "type": "nav",
+        "route": "/dashboard/collections/new",
+        "initial": true
+      },
+      {
+        "id": "3n0f-3",
+        "t": 1411,
+        "type": "request",
+        "requestId": "f1",
+        "operation": "CurrentUserInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1446.2,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-4",
+        "t": 1413.4,
+        "type": "request",
+        "requestId": "f2",
+        "operation": "GetSettingsStoreValue",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1446.7,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-5",
+        "t": 1466.2,
+        "type": "request",
+        "requestId": "f3",
+        "operation": "ChannelInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1482.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-6",
+        "t": 1467.5,
+        "type": "request",
+        "requestId": "f4",
+        "operation": "ChannelInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1491.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-7",
+        "t": 1469.8,
+        "type": "request",
+        "requestId": "f5",
+        "operation": "GetServerConfig",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1500.5,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-8",
+        "t": 1471.2,
+        "type": "request",
+        "requestId": "f6",
+        "operation": "CurrentAdministratorAvatar",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1494,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-9",
+        "t": 1925.3,
+        "type": "request",
+        "requestId": "f7",
+        "operation": "GetSettingsStoreValue",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 2036.4,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-10",
+        "t": 1678,
+        "type": "longtask",
+        "duration": 263
+      },
+      {
+        "id": "3n0f-11",
+        "t": 1968.2,
+        "type": "longtask",
+        "duration": 67
+      },
+      {
+        "id": "3n0f-12",
+        "t": 2446.9,
+        "type": "request",
+        "requestId": "f8",
+        "operation": "GetCollectionFilters",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 2677.7,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-13",
+        "t": 2416.5,
+        "type": "longtask",
+        "duration": 244
+      },
+      {
+        "id": "3n0f-14",
+        "t": 2680.9,
+        "type": "longtask",
+        "duration": 68
+      },
+      {
+        "id": "3n0f-15",
+        "t": 2798.3,
+        "type": "longtask",
+        "duration": 158
+      },
+      {
+        "id": "3n0f-16",
+        "t": 3392.4,
+        "type": "request",
+        "requestId": "f9",
+        "operation": "SlugForEntity",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 3400.2,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-17",
+        "t": 3504.6,
+        "type": "input",
+        "selectors": {
+          "role": "textbox",
+          "name": "Name",
+          "css": "#field-name"
+        },
+        "inputType": "text",
+        "valueLength": 18
+      },
+      {
+        "id": "3n0f-18",
+        "t": 3506,
+        "type": "click",
+        "selectors": {
+          "role": "button",
+          "name": "Create",
+          "css": "div:nth-of-type(2) > div > div > button"
+        }
+      },
+      {
+        "id": "3n0f-19",
+        "t": 3506.1,
+        "type": "submit",
+        "selectors": {
+          "css": "#main-content > div > div > form"
+        }
+      },
+      {
+        "id": "3n0f-20",
+        "t": 3631,
+        "type": "request",
+        "requestId": "f10",
+        "operation": "CreateCollection",
+        "operationType": "mutation",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 3914.9,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-21",
+        "t": 3702.4,
+        "type": "click",
+        "selectors": {
+          "role": "button",
+          "name": "Create",
+          "css": "div:nth-of-type(2) > div > div > button"
+        }
+      },
+      {
+        "id": "3n0f-22",
+        "t": 3702.6,
+        "type": "submit",
+        "selectors": {
+          "css": "#main-content > div > div > form"
+        }
+      },
+      {
+        "id": "3n0f-23",
+        "t": 3822.7,
+        "type": "request",
+        "requestId": "f11",
+        "operation": "CreateCollection",
+        "operationType": "mutation",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 3919.7,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-24",
+        "t": 3503.4,
+        "type": "longtask",
+        "duration": 371
+      },
+      {
+        "id": "3n0f-25",
+        "t": 3924.3,
+        "type": "request",
+        "requestId": "f12",
+        "operation": "CollectionDetail",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4042.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-26",
+        "t": 3925.6,
+        "type": "nav",
+        "route": "/dashboard/collections/:id"
+      },
+      {
+        "id": "3n0f-27",
+        "t": 3979.6,
+        "type": "request",
+        "requestId": "f13",
+        "operation": "CollectionDetail",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4087.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-28",
+        "t": 3921.6,
+        "type": "longtask",
+        "duration": 55
+      },
+      {
+        "id": "3n0f-29",
+        "t": 3977.5,
+        "type": "longtask",
+        "duration": 52
+      },
+      {
+        "id": "3n0f-30",
+        "t": 4206.4,
+        "type": "request",
+        "requestId": "f14",
+        "operation": "CollectionContentsList",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4346.6,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-31",
+        "t": 4103.2,
+        "type": "longtask",
+        "duration": 181
+      },
+      {
+        "id": "3n0f-32",
+        "t": 6431.7,
+        "type": "request",
+        "requestId": "f15",
+        "operation": "GetPendingSearchIndexUpdates",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ]
+      }
+    ]
+  },
+  "baseline": {
+    "flow": "route:/dashboard/collections/new",
+    "outcome": "success",
+    "t0": 1795240923131.5,
+    "events": [
+      {
+        "id": "j9n2-1",
+        "t": 0,
+        "type": "nav",
+        "route": "/dashboard/collections/new",
+        "initial": true
+      },
+      {
+        "id": "j9n2-3",
+        "t": 14.6,
+        "type": "longtask",
+        "duration": 271
+      },
+      {
+        "id": "j9n2-4",
+        "t": 1616.5,
+        "type": "request",
+        "requestId": "f1",
+        "operation": "CurrentUserInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1643.1,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-5",
+        "t": 1618,
+        "type": "request",
+        "requestId": "f2",
+        "operation": "GetSettingsStoreValue",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1643.5,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-6",
+        "t": 1658.9,
+        "type": "request",
+        "requestId": "f3",
+        "operation": "ChannelInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1676.5,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-7",
+        "t": 1660.3,
+        "type": "request",
+        "requestId": "f4",
+        "operation": "ChannelInformation",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1685.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-8",
+        "t": 1662.9,
+        "type": "request",
+        "requestId": "f5",
+        "operation": "GetServerConfig",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1687.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-9",
+        "t": 1664,
+        "type": "request",
+        "requestId": "f6",
+        "operation": "CurrentAdministratorAvatar",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 1691.2,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-11",
+        "t": 1919.2,
+        "type": "longtask",
+        "duration": 388
+      },
+      {
+        "id": "j9n2-10",
+        "t": 2287.4,
+        "type": "request",
+        "requestId": "f7",
+        "operation": "GetSettingsStoreValue",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 2334,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-12",
+        "t": 2508.2,
+        "type": "longtask",
+        "duration": 56
+      },
+      {
+        "id": "j9n2-13",
+        "t": 2583.7,
+        "type": "longtask",
+        "duration": 56
+      },
+      {
+        "id": "j9n2-14",
+        "t": 2734.6,
+        "type": "longtask",
+        "duration": 53
+      },
+      {
+        "id": "j9n2-16",
+        "t": 3005.8,
+        "type": "longtask",
+        "duration": 308
+      },
+      {
+        "id": "j9n2-15",
+        "t": 3059,
+        "type": "request",
+        "requestId": "f8",
+        "operation": "GetCollectionFilters",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 3321.1,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-17",
+        "t": 3321.3,
+        "type": "longtask",
+        "duration": 82
+      },
+      {
+        "id": "j9n2-18",
+        "t": 3438,
+        "type": "longtask",
+        "duration": 167
+      },
+      {
+        "id": "j9n2-19",
+        "t": 4073.9,
+        "type": "request",
+        "requestId": "f9",
+        "operation": "SlugForEntity",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4086.6,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-20",
+        "t": 4090.8,
+        "type": "longtask",
+        "duration": 71
+      },
+      {
+        "id": "j9n2-25",
+        "t": 4183.5,
+        "type": "longtask",
+        "duration": 239
+      },
+      {
+        "id": "j9n2-21",
+        "t": 4184.9,
+        "type": "input",
+        "selectors": {
+          "role": "textbox",
+          "name": "Name",
+          "css": "#field-name"
+        },
+        "inputType": "text",
+        "valueLength": 14
+      },
+      {
+        "id": "j9n2-22",
+        "t": 4186.2,
+        "type": "click",
+        "selectors": {
+          "role": "button",
+          "name": "Create",
+          "css": "div:nth-of-type(2) > div > div > button"
+        }
+      },
+      {
+        "id": "j9n2-23",
+        "t": 4186.4,
+        "type": "submit",
+        "selectors": {
+          "css": "#main-content > div > div > form"
+        }
+      },
+      {
+        "id": "j9n2-24",
+        "t": 4352,
+        "type": "request",
+        "requestId": "f10",
+        "operation": "CreateCollection",
+        "operationType": "mutation",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4514.7,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-26",
+        "t": 4429.2,
+        "type": "longtask",
+        "duration": 85
+      },
+      {
+        "id": "j9n2-29",
+        "t": 4521.3,
+        "type": "longtask",
+        "duration": 72
+      },
+      {
+        "id": "j9n2-27",
+        "t": 4524.6,
+        "type": "request",
+        "requestId": "f11",
+        "operation": "CollectionDetail",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 4613.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-28",
+        "t": 4526,
+        "type": "nav",
+        "route": "/dashboard/collections/:id"
+      },
+      {
+        "id": "j9n2-31",
+        "t": 4651.7,
+        "type": "longtask",
+        "duration": 464
+      },
+      {
+        "id": "j9n2-30",
+        "t": 4902.9,
+        "type": "request",
+        "requestId": "f12",
+        "operation": "CollectionContentsList",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 5225.3,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "j9n2-32",
+        "t": 5137.2,
+        "type": "longtask",
+        "duration": 87
+      },
+      {
+        "id": "j9n2-33",
+        "t": 6627,
+        "type": "request",
+        "requestId": "f13",
+        "operation": "GetPendingSearchIndexUpdates",
+        "operationType": "query",
+        "method": "POST",
+        "path": "localhost:3000/admin-api",
+        "queryKeys": [
+          "languageCode"
+        ],
+        "end": 6637.1,
+        "status": 200,
+        "contentType": "application/json"
+      },
+      {
+        "id": "3n0f-2",
+        "t": 8814,
+        "type": "longtask",
+        "duration": 72
+      }
+    ],
+    "source": "local-buffer",
+    "similarity": 0.85,
+    "outcomeEvidence": "no-failure-observed"
+  },
+  "failureSignature": {
+    "kind": "duplicate-request",
+    "method": "POST",
+    "path": "localhost:3000/admin-api",
+    "operation": "CreateCollection",
+    "count": 2
+  },
+  "reporterNote": "Double-clicked Create and got two collections.",
+  "redaction": {
+    "rulesetVersion": "1.0.0",
+    "counts": {},
+    "total": 0,
+    "paths": []
+  }
+}

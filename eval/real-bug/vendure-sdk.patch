@@ -1,0 +1,41 @@
+diff --git a/packages/dashboard/src/app/main.tsx b/packages/dashboard/src/app/main.tsx
+index 3bf4f0a..dec5d0d 100644
+--- a/packages/dashboard/src/app/main.tsx
++++ b/packages/dashboard/src/app/main.tsx
+@@ -26,6 +26,9 @@ import { setDocumentDirection } from './common/set-document-direction.js';
+ import { deriveBaseUrl } from './derive-base-url.js';
+ import { routeTree } from './routeTree.gen.js';
+ import './styles.css';
++// BUGPRINT SDK (added for the BUGPRINT real-bug study; not part of Vendure).
++import { bugprint } from '@bugprint/sdk';
++bugprint.init({ appId: 'vendure-dashboard', graphql: ['/admin-api'], reporter: { button: true } });
+ 
+ const processedBaseUrl = deriveBaseUrl(
+     typeof import.meta?.url === 'string' ? import.meta.url : '',
+diff --git a/packages/dev-server/vite.config.mts b/packages/dev-server/vite.config.mts
+index 697b716..e0e6e1f 100644
+--- a/packages/dev-server/vite.config.mts
++++ b/packages/dev-server/vite.config.mts
+@@ -14,12 +14,22 @@ const adminApiPort = process.env.VITE_ADMIN_API_PORT
+       ? DASHBOARD_API_PORT_FROM_PAGE
+       : Number(process.env.API_PORT) || 3000;
+ 
++// BUGPRINT SDK source (real-bug study; not part of Vendure).
++const bugprintRoot = process.env.BUGPRINT_ROOT || path.resolve(__dirname, '../../../../google-AI-2');
++
+ export default defineConfig({
+     base: '/dashboard/',
++    resolve: {
++        alias: {
++            '@bugprint/sdk': path.join(bugprintRoot, 'packages/sdk/src/index.ts'),
++            '@bugprint/core': path.join(bugprintRoot, 'packages/core/src/index.ts'),
++        },
++    },
+     server: {
+         host: process.env.HOST || 'localhost',
+         port: Number(process.env.PORT) || 5173,
+         strictPort: true,
++        fs: { allow: ['../..', bugprintRoot] },
+     },
+     build: {
+         outDir: './dist/dashboard',
