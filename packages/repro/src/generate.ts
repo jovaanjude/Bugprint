@@ -102,7 +102,7 @@ export function planRepro(capsule: Capsule): ReproPlan {
   const startRoute = nav0?.type === 'nav' ? nav0.route : '/';
 
   const recorded: RecordedResponse[] = events
-    .filter((e): e is RequestEvent => e.type === 'request' && e.path.startsWith('/')) // same-origin only
+    .filter((e): e is RequestEvent => e.type === 'request') // same-origin paths start with '/', others are host + path
     .map((e) => {
       const latencyMs = e.end !== undefined ? Math.round(e.end - e.t) : 0;
       const base = { method: e.method, path: e.path, ...(e.operation ? { operation: e.operation } : {}), pattern: patternRegex(e.path), latencyMs, contentType: e.contentType ?? 'application/json' };
@@ -236,19 +236,25 @@ function startUrl(): string {
   return base.origin + (path || '/') + base.search + (hash !== undefined ? '#' + hash : '');
 }
 
+/** Recorded paths are same-origin ("/api/x") or host-qualified ("api.example.com/x"). */
+function keyFor(recordedPath: string, url: URL): string {
+  if (recordedPath.startsWith('/')) return url.origin === new URL(BASE_URL).origin ? url.pathname : '\u0000';
+  return url.host + url.pathname;
+}
+
 /** page.route for every recorded request, matched by method + path pattern + occurrence index. */
 async function replayNetwork(page: Page) {
   const origin = new URL(BASE_URL).origin;
   const seen = new Map<string, number>();
-  const matchFor = (method: string, pathname: string, op: string | undefined) =>
-    RECORDED.filter((r) => r.method === method && new RegExp(r.pattern).test(pathname) && (r.operation ?? undefined) === op);
+  const matchFor = (method: string, pathname: URL, op: string | undefined) =>
+    RECORDED.filter((r) => r.method === method && new RegExp(r.pattern).test(keyFor(r.path, pathname)) && (r.operation ?? undefined) === op);
   await page.route(
-    (url) => url.origin === origin && RECORDED.some((r) => new RegExp(r.pattern).test(url.pathname)),
+    (url) => RECORDED.some((r) => new RegExp(r.pattern).test(keyFor(r.path, url))),
     async (route: Route) => {
       const req = route.request();
-      const pathname = new URL(req.url()).pathname;
+      const url = new URL(req.url());
       const op = operationOf(req.postData());
-      const candidates = matchFor(req.method(), pathname, op);
+      const candidates = matchFor(req.method(), url, op);
       if (!candidates.length) return route.continue();
       const key = req.method() + ' ' + candidates[0]!.pattern + ' ' + (op ?? '');
       const i = seen.get(key) ?? 0;
@@ -301,8 +307,8 @@ async function replayActions(page: Page) {
 type Observed = {
   consoleErrors: string[];
   pageErrors: string[];
-  responses: Array<{ method: string; path: string; status: number }>;
-  requests: Array<{ method: string; path: string; operation?: string }>;
+  responses: Array<{ method: string; url: URL; status: number }>;
+  requests: Array<{ method: string; url: URL; operation?: string }>;
 };
 
 /** GraphQL operation name of a request body (to tell requests to one endpoint apart). */
@@ -320,10 +326,10 @@ function operationOf(body: string | null): string | undefined {
 
 function observe(page: Page): Observed {
   const o: Observed = { consoleErrors: [], pageErrors: [], responses: [], requests: [] };
-  page.on('request', (r) => o.requests.push({ method: r.method(), path: new URL(r.url()).pathname, operation: operationOf(r.postData()) }));
+  page.on('request', (r) => o.requests.push({ method: r.method(), url: new URL(r.url()), operation: operationOf(r.postData()) }));
   page.on('console', (m) => m.type() === 'error' && o.consoleErrors.push(m.text()));
   page.on('pageerror', (e) => o.pageErrors.push(e.message));
-  page.on('response', (r) => o.responses.push({ method: r.request().method(), path: new URL(r.url()).pathname, status: r.status() }));
+  page.on('response', (r) => o.responses.push({ method: r.request().method(), url: new URL(r.url()), status: r.status() }));
   return o;
 }
 
@@ -344,11 +350,11 @@ async function signatureSeen(page: Page, o: Observed): Promise<boolean> {
       return o.pageErrors.some((m) => new RegExp(s.messagePattern!).test(m));
     case 'http-status': {
       const re = new RegExp(SIGNATURE_PATH_RE);
-      return o.responses.some((r) => r.method === s.method && re.test(r.path) && r.status === s.status);
+      return o.responses.some((r) => r.method === s.method && re.test(keyFor(s.path!, r.url)) && r.status === s.status);
     }
     case 'duplicate-request': {
       const re = new RegExp(SIGNATURE_PATH_RE);
-      return o.requests.filter((r) => r.method === s.method && re.test(r.path) && r.operation === s.operation).length >= s.count!;
+      return o.requests.filter((r) => r.method === s.method && re.test(keyFor(s.path!, r.url)) && r.operation === s.operation).length >= s.count!;
     }
     case 'stuck': {
       const evs = await sdkEvents(page);

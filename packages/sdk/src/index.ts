@@ -315,7 +315,8 @@ class Bugprint {
     const url = new URL(rawUrl, location.href);
     const allowBody = url.origin === location.origin && isAllowlisted(url.pathname, this.opts.allow.bodies);
     const reqBody = allowBody && body !== undefined ? tryJson(body) : undefined;
-    const gql = url.origin === location.origin && isAllowlisted(url.pathname, this.opts.graphql) && body !== undefined ? graphqlOperation(body) : undefined;
+    // GraphQL endpoints may live on another origin (e.g. an API on another port); match on the path.
+    const gql = isAllowlisted(url.pathname, this.opts.graphql) && body !== undefined ? graphqlOperation(body) : undefined;
     const ev = this.push<RequestEvent>({
       type: 'request',
       requestId,
