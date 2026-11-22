@@ -1,0 +1,410 @@
+{
+  "measuredAt": "2026-11-22T16:08:38.977Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "model": "gemini-3.5-flash-lite",
+  "appCheck": "started (dev: registered debug token)",
+  "results": [
+    {
+      "name": "scenario-1",
+      "planted": true,
+      "factCount": 11,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Double click on pay button causes 409 conflict and leaves UI stuck",
+          "failureClass": "stuck-ui",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 3157
+        },
+        "ms": 3157
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Double Click Causes Concurrent Payment Conflict",
+              "mechanism": "The user clicked the pay button twice within 82 ms. This resulted in two concurrent POST /api/pay requests in flight, with the second request receiving a 4xx (409) conflict response and leaving the application stuck in the checkout:pending state.",
+              "confidence": "high",
+              "evidence": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F9",
+                "F10",
+                "F11"
+              ],
+              "wouldConfirm": "Check if disabling the pay button immediately after the first click prevents the second POST request and resolves the stuck state."
+            }
+          ],
+          "missing": [
+            "The exact error response body or error message returned by the POST /api/pay 4xx (409) response.",
+            "Frontend logs or state management actions occurring between the second click at 0.47s and the stuck state at 5.47s."
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 2482,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363636501
+        },
+        "ms": 2483
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This test replays a user flow where the payment button is clicked twice in quick succession, triggering duplicate network requests and a 409 conflict error. It checks for the failure where the app gets stuck on the pending checkout state without confirming the order.",
+          "suggested": {
+            "kind": "outcome",
+            "label": "order_confirmed"
+          },
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 7293
+        },
+        "ms": 7294
+      }
+    },
+    {
+      "name": "scenario-2",
+      "planted": true,
+      "factCount": 3,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Unauthorized error on GET /api/cart",
+          "failureClass": "http-error",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 5182
+        },
+        "ms": 5183
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Authentication Token Expiration or Invalidation",
+              "mechanism": "The GET /api/cart request failed with a 401 Unauthorized status because the user session or authentication token became invalid or expired prior to the cart navigation. Unlike the successful run which received a 200 OK and successfully loaded the cart, the failing run rejected the request due to missing or invalid credentials.",
+              "confidence": "high",
+              "evidence": [
+                "F1",
+                "F2",
+                "F3"
+              ],
+              "wouldConfirm": "Inspect the Authorization header or session cookies sent with the GET /api/cart request in the failing run compared to the baseline."
+            }
+          ],
+          "missing": [
+            "HTTP request headers (specifically Authorization or Cookie headers) for the GET /api/cart request in both runs",
+            "Server-side logs corresponding to the 401 Unauthorized response for GET /api/cart"
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 6451,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363657155
+        },
+        "ms": 6451
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This Playwright test replays ten recorded user events, culminating in adding an item and clicking the cart link. It specifically checks for the failure where the GET /api/cart request responds with a 401 Unauthorized status instead of a successful 200 response.",
+          "suggested": {
+            "kind": "outcome",
+            "label": "cart_loaded"
+          },
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 3840
+        },
+        "ms": 3840
+      }
+    },
+    {
+      "name": "scenario-3",
+      "planted": true,
+      "factCount": 5,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Cart Add API returns 500 error",
+          "failureClass": "http-error",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 1513
+        },
+        "ms": 1513
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Backend Cart API Failure",
+              "mechanism": "The POST request to add an item to the cart failed with a 500 internal server error instead of the expected 200 success response. This prevented the cart state from updating and triggered the frontend error log.",
+              "confidence": "high",
+              "evidence": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5"
+              ],
+              "wouldConfirm": "Check the server error logs for the POST /api/cart/items endpoint at t=0.13s to identify the unhandled exception or database error."
+            }
+          ],
+          "missing": [
+            "Server-side stack trace or error response body for the POST /api/cart/items 500 error",
+            "Request payload sent to POST /api/cart/items in both baseline and failing runs"
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 5599,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363671170
+        },
+        "ms": 5600
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This Playwright test replays the user clicking the add-to-cart button and checks for the console error \"Add to cart failed: 500\" caused by a failing API response. The fixed application should successfully add the item to the cart instead of returning a server error.",
+          "suggested": {
+            "kind": "outcome",
+            "label": "item_added"
+          },
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 6894
+        },
+        "ms": 6894
+      }
+    },
+    {
+      "name": "scenario-4",
+      "planted": true,
+      "factCount": 9,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Payment API returns 422 when clicked during price request",
+          "failureClass": "http-error",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 1708
+        },
+        "ms": 1708
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Race condition due to premature payment submission",
+              "mechanism": "The failing run clicked the pay button while the POST /api/price request was still in flight. This caused the POST /api/pay request to return a 422 status instead of completing successfully as seen in the baseline run.",
+              "confidence": "high",
+              "evidence": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5"
+              ],
+              "wouldConfirm": "Inspect the backend validation logic for POST /api/pay to see if it rejects requests when pricing is pending."
+            }
+          ],
+          "missing": [
+            "The exact error payload or validation message returned by the server for the POST /api/pay 422 response.",
+            "The request body sent in POST /api/pay for both the baseline and failing runs to verify if price data was missing."
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 1938,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363684205
+        },
+        "ms": 1938
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This Playwright test replays a user flow where checkout is triggered while a price calculation request is still in flight, reproducing a 422 error on the payment API. The test checks that the application handles this premature submission gracefully instead of failing.",
+          "suggested": {
+            "kind": "outcome",
+            "label": "order_confirmed"
+          },
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 2856
+        },
+        "ms": 2856
+      }
+    },
+    {
+      "name": "scenario-5",
+      "planted": true,
+      "factCount": 12,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Checkout payment request timed out",
+          "failureClass": "timeout",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 1815
+        },
+        "ms": 1815
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Payment API Request Abort and Timeout",
+              "mechanism": "The payment request encounters a network error and aborts initially at t=0.36s. The client subsequently times out after 10 seconds and retries with a POST /api/pay request, which results in a 409 conflict error.",
+              "confidence": "high",
+              "evidence": [
+                "F2",
+                "F4",
+                "F5",
+                "F11"
+              ],
+              "wouldConfirm": "Inspect network logs to see why the initial POST /api/pay request was aborted and why the retry resulted in a 409 conflict."
+            },
+            {
+              "title": "Order Creation Missing in Failing Run",
+              "mechanism": "Because the initial payment request fails with a network error and eventually results in a 409 conflict upon retry, the order fails to be confirmed and is missing from the state in the failing run.",
+              "confidence": "medium",
+              "evidence": [
+                "F3",
+                "F6",
+                "F7",
+                "F12"
+              ],
+              "wouldConfirm": "Check server-side logs to see if a duplicate payment attempt caused a conflict (409) and prevented order creation."
+            }
+          ],
+          "missing": [
+            "Server-side error logs for the POST /api/pay endpoint during the failing run.",
+            "Exact payload and headers sent in both baseline and failing POST /api/pay requests."
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 5106,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363700004
+        },
+        "ms": 5107
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This Playwright test replays a checkout flow where the payment API call aborts instead of succeeding, leading to a timeout and a 409 conflict error. It checks for the console error matching 'Payment request timed out after \\d+ ms, retrying'.",
+          "suggested": {
+            "kind": "outcome",
+            "label": "order_confirmed"
+          },
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 2543
+        },
+        "ms": 2544
+      }
+    },
+    {
+      "name": "vendure-5707",
+      "planted": false,
+      "factCount": 8,
+      "triage": {
+        "ok": true,
+        "value": {
+          "title": "Duplicate CreateCollection API request triggered on double click",
+          "failureClass": "client-error",
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 6083
+        },
+        "ms": 6083
+      },
+      "investigate": {
+        "ok": true,
+        "value": {
+          "hypotheses": [
+            {
+              "title": "Double Click Submission",
+              "mechanism": "The user clicked the Create button a second time 196 ms after the first click while the first request was still in flight. This triggered a duplicate form submission and duplicate concurrent CreateCollection and CollectionDetail requests to the server.",
+              "confidence": "high",
+              "evidence": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F7",
+                "F8"
+              ],
+              "wouldConfirm": "Check if the submit button disables immediately upon the first click to prevent rapid double-submits."
+            },
+            {
+              "title": "Backend Race Condition From Concurrent Requests",
+              "mechanism": "Because two CreateCollection requests were sent concurrently, subsequent background operations such as GetPendingSearchIndexUpdates diverged in status compared to the baseline run. The duplicate requests likely caused a race condition or locked resources on the server side.",
+              "confidence": "medium",
+              "evidence": [
+                "F4",
+                "F5",
+                "F6",
+                "F7",
+                "F8"
+              ],
+              "wouldConfirm": "Inspect server logs for database constraint violations or concurrent write locks during the timestamp range t=3.63s to t=4.09s."
+            }
+          ],
+          "missing": [
+            "Database state or server response payloads to see if duplicate records were created.",
+            "Client-side event listener code for the Create button to determine if debouncing or disabling was implemented."
+          ],
+          "dropped": 0,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "reducedContext": false,
+          "latencyMs": 5503,
+          "model": "gemini-3.5-flash-lite",
+          "createdAt": 1795363715792
+        },
+        "ms": 5503
+      },
+      "narrate": {
+        "ok": true,
+        "value": {
+          "narration": "This Playwright test replays user interactions where a collection is created by filling out the name and clicking the Create button twice within a short interval. It checks for the failure where the GraphQL mutation CreateCollection is sent twice within a second, resulting in duplicate requests in flight.",
+          "suggested": null,
+          "suggestionRejected": false,
+          "source": "cloud",
+          "sdkInferenceSource": "in_cloud",
+          "latencyMs": 3184
+        },
+        "ms": 3184
+      }
+    }
+  ]
+}

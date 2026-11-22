@@ -13,7 +13,7 @@ export function firebaseApp(): FirebaseApp | null {
   const existing = getApps()[0];
   if (existing) return existing;
   const app = initializeApp(config);
-  startAppCheck(app, { siteKey: import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, debug: import.meta.env.DEV });
+  startAppCheck(app, { siteKey: import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, debug: import.meta.env.DEV && (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true) });
   return app;
 }
 

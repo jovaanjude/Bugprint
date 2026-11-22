@@ -10,7 +10,7 @@ let config = DEFAULT_CONFIG;
 if (firebaseConfig) {
   const { app, ai } = getBugprintAI(firebaseConfig);
   // App Check: reCAPTCHA Enterprise in production; a debug token only in local development.
-  startAppCheck(app, { siteKey: env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, debug: import.meta.env.DEV });
+  startAppCheck(app, { siteKey: env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, debug: import.meta.env.DEV && (env.VITE_APPCHECK_DEBUG_TOKEN || true) });
   // Remote Config: thresholds and limits change without a redeploy (defaults until fetched).
   void loadConfig(app, { minimumFetchIntervalMillis: import.meta.env.DEV ? 0 : 60_000 }).then((c) => {
     config = c;

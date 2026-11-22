@@ -72,10 +72,14 @@ export async function loadConfig(app: FirebaseApp, opts: { minimumFetchIntervalM
 
 let appCheckStarted = false;
 
-/** Start App Check once. Without a site key (local development) nothing is enforced client-side. */
-export function startAppCheck(app: FirebaseApp, opts: { siteKey?: string; debug?: boolean }): boolean {
+/**
+ * Start App Check once. Without a site key (local development) nothing is enforced client-side.
+ * `debug`: true asks the SDK to print a fresh debug token; a string uses that registered debug token
+ * (kept in the gitignored .env as VITE_APPCHECK_DEBUG_TOKEN, never committed). Dev builds only.
+ */
+export function startAppCheck(app: FirebaseApp, opts: { siteKey?: string; debug?: boolean | string }): boolean {
   if (appCheckStarted || !opts.siteKey) return false;
-  if (opts.debug) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN ??= true;
+  if (opts.debug) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN ??= opts.debug;
   initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(opts.siteKey), isTokenAutoRefreshEnabled: true });
   appCheckStarted = true;
   return true;

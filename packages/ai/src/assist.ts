@@ -6,6 +6,7 @@
  * be a known class; a suggested assertion must name an outcome or mark that exists in the successful run.
  */
 import { getGenerativeModel, InferenceMode, InferenceSource, Schema, type AI } from 'firebase/ai';
+import { generateWithRetry } from './retry';
 import { signature, type Analysis, type Capsule } from '@bugprint/core';
 import { FAILURE_CLASSES } from './schemas';
 import { DEFAULT_CLOUD_MODEL } from './reasoner';
@@ -17,7 +18,7 @@ async function runJson(model: ReturnType<typeof getGenerativeModel>, prompt: str
   const started = performance.now();
   let last = 'invalid JSON';
   for (let i = 0; i < 2; i++) {
-    const r = await model.generateContent(prompt);
+    const r = await generateWithRetry(model, prompt);
     const sdk = (r.response as { inferenceSource?: string }).inferenceSource;
     try {
       return { value: JSON.parse(r.response.text()), source: sourceOf(sdk), ...(sdk ? { sdk } : {}), latencyMs: Math.round(performance.now() - started) };

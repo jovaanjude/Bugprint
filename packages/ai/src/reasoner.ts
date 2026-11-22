@@ -7,6 +7,7 @@
  * The source shown is exactly what the SDK reports in response.inferenceSource.
  */
 import { getGenerativeModel, InferenceMode, InferenceSource, Schema, type AI, type GenerativeModel } from 'firebase/ai';
+import { generateWithRetry } from './retry';
 import { signature, type Analysis, type Capsule, type StoredAnalysis } from '@bugprint/core';
 
 export const DEFAULT_CLOUD_MODEL = 'gemini-3.5-flash-lite';
@@ -156,7 +157,7 @@ export async function investigate(ai: AI, capsule: Capsule, analysis: Analysis, 
   const started = performance.now();
   let lastError = 'invalid output';
   for (let attempt = 0; attempt < 2; attempt++) {
-    const result = await model.generateContent(prompt);
+    const result = await generateWithRetry(model, prompt);
     const sdkInferenceSource = (result.response as { inferenceSource?: string }).inferenceSource;
     let parsed: unknown;
     try {

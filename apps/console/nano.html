@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nano measurement</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; background: #0f141b; color: #e6edf5; }
+      button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: #4f8cff; color: #fff; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      pre { background: #161d27; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+      .faint { color: #7d8ba0; }
+    </style>
+  </head>
+  <body>
+    <h1>Gemini Nano step quality (planted scenarios)</h1>
+    <p class="faint">Dev-only eval page. Runs the reporter's Incident Interpreter through Firebase AI Logic with ONLY_ON_DEVICE on the five planted demo-shop capsules, then saves results to eval/nano/results.json.</p>
+    <button id="go">Run measurement</button>
+    <pre id="log"></pre>
+    <script type="module" src="/src/nano-measure.ts"></script>
+  </body>
+</html>

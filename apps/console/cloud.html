@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud AI check</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; background: #0f141b; color: #e6edf5; }
+      button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: #4f8cff; color: #fff; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      pre { background: #161d27; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+      .faint { color: #7d8ba0; }
+    </style>
+  </head>
+  <body>
+    <h1>Cloud AI live check</h1>
+    <p class="faint">Dev-only eval page. Calls triage, investigate and narrate through Firebase AI Logic with App Check started, on the five planted demo-shop capsules and the real Vendure #5707 capsule. Saves eval/cloud/results.json.</p>
+    <button id="go">Run cloud check</button>
+    <pre id="log"></pre>
+    <script type="module" src="/src/cloud-measure.ts"></script>
+  </body>
+</html>
