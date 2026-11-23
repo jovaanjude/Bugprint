@@ -22,6 +22,7 @@ export function compressEvents(events: BugprintEvent[], opts: CompressOptions = 
   const t0 = inWindow[0]?.t ?? last;
 
   const lines: CompressedLine[] = [];
+  const lastClickAt = new Map<string, number>();
   for (const e of inWindow) {
     const sig = signature(e);
     const prev = lines[lines.length - 1];
@@ -34,6 +35,12 @@ export function compressEvents(events: BugprintEvent[], opts: CompressOptions = 
     if (e.type === 'request') extra = e.end !== undefined ? `${Math.round(e.end - e.t)}ms` : 'no response';
     else if ((e.type === 'click' || e.type === 'input' || e.type === 'submit') && e.selectors.name && e.selectors.testid) {
       extra = `"${e.selectors.name.slice(0, 60)}"`;
+    }
+    if (e.type === 'click') {
+      // A fast repeat of the same click is stated as a fact, so the model never has to infer it.
+      const prevAt = lastClickAt.get(sig);
+      if (prevAt !== undefined && e.t - prevAt < 1000) extra = `${extra ? `${extra}, ` : ''}again +${Math.round(e.t - prevAt)}ms`;
+      lastClickAt.set(sig, e.t);
     }
     lines.push({ n: 0, tMs: Math.round(e.t - t0), sig, repeat: 1, extra });
   }

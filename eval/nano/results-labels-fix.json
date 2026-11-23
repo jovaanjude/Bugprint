@@ -1,0 +1,507 @@
+{
+  "measuredAt": "2026-11-23T14:36:40.784Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "mode": "ONLY_ON_DEVICE via Firebase AI Logic (firebase/ai)",
+  "repeatsPerScenario": 3,
+  "scoring": "ordered keyword coverage of the scripted click/input actions (automatic check); raw steps included for human review",
+  "results": [
+    {
+      "scenario": 1,
+      "planted": true,
+      "failureSignature": "stuck",
+      "scriptedActions": [
+        "add-1",
+        "cart-link",
+        "checkout",
+        "field-name",
+        "field-email",
+        "field-card",
+        "pay",
+        "pay"
+      ],
+      "template": {
+        "steps": [
+          "Opened /#/",
+          "Clicked \"Add to cart\"",
+          "Clicked \"Cart (1)\"",
+          "Opened /#/cart",
+          "Clicked \"Checkout\"",
+          "Opened /#/checkout",
+          "Typed into \"Name on card\"",
+          "Typed into \"Email for receipt\"",
+          "Typed into \"Card number\"",
+          "Clicked \"Pay $14.99\"",
+          "Clicked \"Pay $14.99\" again 82 ms later",
+          "POST /api/pay returned 409",
+          "Page stayed on \"checkout:pending\" for 5 s"
+        ],
+        "coverage": {
+          "covered": 8,
+          "total": 8
+        }
+      },
+      "runs": [
+        {
+          "steps": [
+            "Navigate to the home page (/#).",
+            "Wait.",
+            "Click 'Add to cart'.",
+            "Wait.",
+            "Click 'Cart (1)'.",
+            "Wait.",
+            "Click 'Checkout'.",
+            "Wait.",
+            "Enter 'Name on card' in 'Name on card' field.",
+            "Enter 'Email for receipt' in 'Email for receipt' field.",
+            "Enter 'Card number' in 'Card number' field.",
+            "Click 'Pay $14.99'. Likely redundant click due to pending state awaiting retry."
+          ],
+          "failureClass": "stuck-ui",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 586788,
+          "promptChars": 2127,
+          "coverage": {
+            "covered": 8,
+            "total": 8
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click Add to cart.",
+            "Navigate to Cart.",
+            "Click Checkout.",
+            "Enter 'Name on card' in the field labeled 'Name on card'.",
+            "Enter 'Email for receipt' in the field labeled 'Email for receipt'.",
+            "Enter 'Card number' in the field labeled 'Card number'.",
+            "Click Pay $14.99.",
+            "Click Pay $14.99.",
+            "Wait for a timeout during payment."
+          ],
+          "failureClass": "stuck-ui",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4255,
+          "promptChars": 2127,
+          "coverage": {
+            "covered": 8,
+            "total": 8
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the home page.",
+            "Click Add to cart",
+            "Click Cart (1)",
+            "Click Checkout",
+            "Enter 'Name on card' in the field labeled 'Name on card'.",
+            "Enter 'Email for receipt' in the field labeled 'Email for receipt'.",
+            "Enter 'Card number' in the field labeled 'Card number'.",
+            "Click Pay $14.99",
+            "Click Pay $14.99",
+            "Wait."
+          ],
+          "failureClass": "stuck-ui",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4402,
+          "promptChars": 2127,
+          "coverage": {
+            "covered": 8,
+            "total": 8
+          },
+          "mentionsRepeat": false
+        }
+      ]
+    },
+    {
+      "scenario": 2,
+      "planted": true,
+      "failureSignature": "http-status",
+      "scriptedActions": [
+        "add-1",
+        "cart-link"
+      ],
+      "template": {
+        "steps": [
+          "Opened /#/",
+          "Clicked \"Add to cart\"",
+          "Clicked \"Cart (1)\"",
+          "Opened /#/cart",
+          "GET /api/cart returned 401"
+        ],
+        "coverage": {
+          "covered": 2,
+          "total": 2
+        }
+      },
+      "runs": [
+        {
+          "steps": [
+            "Navigate to the home page.",
+            "Click 'Add to cart'.",
+            "Click 'Cart (1)'.",
+            "Navigate to the cart page."
+          ],
+          "failureClass": "unknown",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 1951,
+          "promptChars": 1473,
+          "coverage": {
+            "covered": 2,
+            "total": 2
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the app.",
+            "Click 'Add to cart'.",
+            "Click 'Cart (1)'.",
+            "Navigate to the cart page."
+          ],
+          "failureClass": "unknown",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 1950,
+          "promptChars": 1473,
+          "coverage": {
+            "covered": 2,
+            "total": 2
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the app.",
+            "Click \"Add to cart\".",
+            "Navigate to the cart page.",
+            "Click \"Cart (1)\".",
+            "Wait for the cart page to load."
+          ],
+          "failureClass": "unknown",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 2244,
+          "promptChars": 1473,
+          "coverage": {
+            "covered": 2,
+            "total": 2
+          },
+          "mentionsRepeat": false
+        }
+      ]
+    },
+    {
+      "scenario": 3,
+      "planted": true,
+      "failureSignature": "console-error",
+      "scriptedActions": [
+        "add-3"
+      ],
+      "template": {
+        "steps": [
+          "Opened /#/",
+          "Clicked \"Add to cart\"",
+          "POST /api/cart/items returned 500",
+          "Error: Add to cart failed: 500"
+        ],
+        "coverage": {
+          "covered": 1,
+          "total": 1
+        }
+      },
+      "runs": [
+        {
+          "steps": [
+            "Navigate to the app.",
+            "Click 'Add to cart'."
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 1323,
+          "promptChars": 1306,
+          "coverage": {
+            "covered": 1,
+            "total": 1
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click \"Add to cart\".",
+            "Try to add the item to cart."
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 1878,
+          "promptChars": 1306,
+          "coverage": {
+            "covered": 1,
+            "total": 1
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the home page.",
+            "Click 'Add to cart'.",
+            "Click 'Add to cart' again."
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 1645,
+          "promptChars": 1306,
+          "coverage": {
+            "covered": 1,
+            "total": 1
+          },
+          "mentionsRepeat": true
+        }
+      ]
+    },
+    {
+      "scenario": 4,
+      "planted": true,
+      "failureSignature": "http-status",
+      "scriptedActions": [
+        "add-1",
+        "cart-link",
+        "checkout",
+        "field-name",
+        "field-email",
+        "field-card",
+        "qty-inc-1",
+        "pay"
+      ],
+      "template": {
+        "steps": [
+          "Opened /#/",
+          "Clicked \"Add to cart\"",
+          "Clicked \"Cart (1)\"",
+          "Opened /#/cart",
+          "Clicked \"Checkout\"",
+          "Opened /#/checkout",
+          "Typed into \"Name on card\"",
+          "Typed into \"Email for receipt\"",
+          "Typed into \"Card number\"",
+          "Clicked \"More Field Notebook\"",
+          "POST /api/price never returned",
+          "Clicked \"Pay $14.99\"",
+          "POST /api/pay returned 422",
+          "Flow failed: pay_422"
+        ],
+        "coverage": {
+          "covered": 8,
+          "total": 8
+        }
+      },
+      "runs": [
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click 'Add to cart'.",
+            "Click 'Cart (1)'.",
+            "Click 'Checkout'.",
+            "Enter 'Name on card' in the field named 'Name on card'.",
+            "Enter 'Email for receipt' in the field named 'Email for receipt'.",
+            "Enter 'Card number' in the field named 'Card number'.",
+            "Click 'More Field Notebook'.",
+            "Click 'Pay $14.99'."
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4154,
+          "promptChars": 2204,
+          "coverage": {
+            "covered": 8,
+            "total": 8
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the homepage (nav:/#)",
+            "Wait 3 seconds",
+            "Wait 89 milliseconds",
+            "Click 'Add to cart'",
+            "Wait 90 milliseconds",
+            "Click 'Cart (1)'",
+            "Wait 190 milliseconds",
+            "Click 'Checkout'",
+            "Wait 274 milliseconds",
+            "Enter 'Name on card' in the field named 'Name on card'",
+            "Enter 'Email for receipt' in the field named 'Email for receipt'",
+            "Enter 'Card number' in the field named 'Card number' (repeated click, possibly needed to fill the field)"
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4989,
+          "promptChars": 2204,
+          "coverage": {
+            "covered": 6,
+            "total": 8
+          },
+          "mentionsRepeat": true
+        },
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click 'Add to cart' on the Add to cart control.",
+            "Click 'Cart (1)' on the Cart (1) control.",
+            "Click 'Checkout' on the Checkout control.",
+            "Enter 'Name on card' in the Name on card field.",
+            "Enter 'Email for receipt' in the Email for receipt field.",
+            "Enter 'Card number' in the Card number field.",
+            "Click 'More Field Notebook'.",
+            "Click 'Pay $14.99' on the Pay $14.99 control."
+          ],
+          "failureClass": "http-error",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4817,
+          "promptChars": 2204,
+          "coverage": {
+            "covered": 8,
+            "total": 8
+          },
+          "mentionsRepeat": false
+        }
+      ]
+    },
+    {
+      "scenario": 5,
+      "planted": true,
+      "failureSignature": "console-error",
+      "scriptedActions": [
+        "add-1",
+        "cart-link",
+        "checkout",
+        "field-name",
+        "field-email",
+        "field-card",
+        "pay"
+      ],
+      "template": {
+        "steps": [
+          "Opened /#/",
+          "Clicked \"Add to cart\"",
+          "Clicked \"Cart (1)\"",
+          "Opened /#/cart",
+          "Clicked \"Checkout\"",
+          "Opened /#/checkout",
+          "Typed into \"Name on card\"",
+          "Typed into \"Email for receipt\"",
+          "Typed into \"Card number\"",
+          "Clicked \"Pay $14.99\"",
+          "POST /api/pay returned a network error",
+          "Page stayed on \"checkout:pending\" for 5 s",
+          "Error: Payment request timed out after 10000 ms, retrying",
+          "POST /api/pay returned 409",
+          "Flow failed: pay_409"
+        ],
+        "coverage": {
+          "covered": 7,
+          "total": 7
+        }
+      },
+      "runs": [
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click 'Add to cart' on the 'Add to cart' control.",
+            "Click 'Cart (1)' on the 'Cart (1)' link.",
+            "Click 'Checkout' on the 'Checkout' control.",
+            "Enter 'Name on card' in the 'Name on card' field.",
+            "Enter 'Email for receipt' in the 'Email for receipt' field.",
+            "Enter 'Card number' in the 'Card number' field.",
+            "Click 'Pay $14.99' on the 'Pay $14.99' control."
+          ],
+          "failureClass": "timeout",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4647,
+          "promptChars": 2194,
+          "coverage": {
+            "covered": 7,
+            "total": 7
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the homepage.",
+            "Click 'Add to cart'",
+            "Click 'Cart (1)'",
+            "Click 'Checkout'",
+            "Enter 'Name on card' in the 'Name on card' field.",
+            "Enter 'Email for receipt' in the 'Email for receipt' field.",
+            "Enter 'Card number' in the 'Card number' field.",
+            "Click 'Pay $14.99'"
+          ],
+          "failureClass": "timeout",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 3735,
+          "promptChars": 2194,
+          "coverage": {
+            "covered": 7,
+            "total": 7
+          },
+          "mentionsRepeat": false
+        },
+        {
+          "steps": [
+            "Navigate to the homepage by clicking the link.",
+            "Wait 3 seconds.",
+            "Click 'Add to cart'.",
+            "Wait 1 second.",
+            "Click 'Cart (1)'.",
+            "Wait 1 second.",
+            "Click 'Checkout'.",
+            "Wait 1 second.",
+            "Enter 'Name on card' in the field labeled 'Name on card'.",
+            "Enter 'Email for receipt' in the field labeled 'Email for receipt'.",
+            "Enter 'Card number' in the field labeled 'Card number'.",
+            "Click 'Pay $14.99'."
+          ],
+          "failureClass": "timeout",
+          "question": "",
+          "source": "device",
+          "sdkInferenceSource": "on_device",
+          "latencyMs": 4759,
+          "promptChars": 2194,
+          "coverage": {
+            "covered": 7,
+            "total": 7
+          },
+          "mentionsRepeat": true
+        }
+      ]
+    }
+  ]
+}

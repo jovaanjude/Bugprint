@@ -20,7 +20,7 @@ describe('compressEvents', () => {
     expect(compressEvents(ev).map(formatLine)).toEqual([
       '1. t=0ms flow:checkout',
       '2. t=100ms click:[data-testid=pay] ("Pay")',
-      '3. t=180ms click:[data-testid=pay] ("Pay")',
+      '3. t=180ms click:[data-testid=pay] ("Pay", again +80ms)',
       '4. t=200ms mark:checkout:pending x2',
     ]);
   });
