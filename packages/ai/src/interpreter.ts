@@ -1,6 +1,7 @@
 import { getGenerativeModel, InferenceMode, InferenceSource, type AI, type GenerativeModel } from 'firebase/ai';
 import { compressEvents, formatLine, templateSteps, type BugprintEvent } from '@bugprint/core';
 import { interpretationSchema, parseInterpretation, type Interpretation } from './schemas';
+import { classifyFailure, fastRepeats, groundSteps } from './ground';
 
 /**
  * Incident Interpreter (reporter panel). Input is built from the raw, not-yet-approved run, so per
@@ -15,6 +16,11 @@ export type InterpreterResult = Interpretation & {
   latencyMs: number;
   promptChars: number;
   fallbackReason?: string;
+  /** Device results only: what the model returned before the grounding checks (see ground.ts). */
+  modelSteps?: string[];
+  modelFailureClass?: string;
+  /** Every change the grounding checks made, in plain words. */
+  corrections?: string[];
 };
 
 export const INTERPRETER_MODE = InferenceMode.ONLY_ON_DEVICE;
@@ -61,12 +67,9 @@ export async function prepareDeviceModel(model: GenerativeModel, onProgress?: (f
 }
 
 function fallback(events: BugprintEvent[], reason: string, startedAt: number, promptChars: number): InterpreterResult {
-  const hasStuck = events.some((e) => e.type === 'stuck');
-  const httpErr = events.some((e) => e.type === 'request' && (e.status ?? 0) >= 400);
-  const clientErr = events.some((e) => e.type === 'error' && e.level !== 'warn');
   return {
     steps: templateSteps(events),
-    failureClass: hasStuck ? 'stuck-ui' : httpErr ? 'http-error' : clientErr ? 'client-error' : 'unknown',
+    failureClass: classifyFailure(events),
     question: '',
     source: 'template',
     latencyMs: Math.round(performance.now() - startedAt),
@@ -94,7 +97,24 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
     }
     const parsed = parseInterpretation(text);
     if (parsed) {
-      return { ...parsed, source: 'device', sdkInferenceSource, latencyMs: Math.round(performance.now() - startedAt), promptChars: prompt.length };
+      const grounded = groundSteps(parsed.steps, fastRepeats(events));
+      const failureClass = classifyFailure(events);
+      const corrections = [...grounded.corrections];
+      if (parsed.failureClass !== failureClass) corrections.push(`failure class set from the log: ${failureClass} (model said ${parsed.failureClass})`);
+      if (grounded.steps.length > 0) {
+        return {
+          steps: grounded.steps,
+          failureClass,
+          question: parsed.question,
+          source: 'device',
+          sdkInferenceSource,
+          latencyMs: Math.round(performance.now() - startedAt),
+          promptChars: prompt.length,
+          modelFailureClass: parsed.failureClass,
+          modelSteps: parsed.steps,
+          corrections,
+        };
+      }
     }
   }
   return fallback(events, 'on-device output failed validation twice', startedAt, prompt.length);
@@ -111,10 +131,9 @@ export function createDeviceInterpreter(ai: AI, getMaxEvents: () => number = () 
     try {
       await prepareDeviceModel(model, onProgress);
     } catch (e) {
-      const sig = events.some((e) => e.type === 'stuck') ? 'stuck-ui' : 'unknown';
       return {
         steps: templateSteps(events),
-        failureClass: sig,
+        failureClass: classifyFailure(events),
         question: '',
         source: 'template',
         latencyMs: Math.round(performance.now() - startedAt),

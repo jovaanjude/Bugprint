@@ -98,7 +98,28 @@ eval/            scenario runner, redaction corpus, results
 - **Redaction:** 0 leaks in the seeded corpus (5 fixtures); 0 typed values (name, email, card) or reporter-note email found in 50 capsules.
 - **Miss, scenario 1 run 7:** the scripted user clicked *Cart* before the add-to-cart response arrived; the engine reported that (real) ordering difference as the first divergence, earlier than the planted double click.
 - **Miss, scenario 2 fixed build:** for an HTTP-status failure the generated test replays the recorded 401 itself, so it shows the app takes the same path into the failing request but cannot tell whether the app then recovers. The fixed build therefore also "reproduces". Regression mode for such capsules refuses to pass without an expected-behaviour assertion.
-- **Not measured here:** Gemini Nano step quality and AI latency by source need Chrome with the on-device model and a configured project; they will be added from a real run.
+### Hybrid AI, measured live
+
+**Cloud** (`eval/cloud/results.json`, 2026-11-22, `gemini-3.5-flash-lite` through Firebase AI Logic with App Check, run from `apps/console/cloud.html`). The 5 planted capsules plus the Vendure capsule, one call per task. All 18 calls reported `in_cloud` from the SDK, and no hypothesis was dropped for citing an unknown fact.
+
+| Task | Calls | Median | Range |
+|---|---|---|---|
+| Triage (title + failure class) | 6 | 2.5 s | 1.5–6.1 s |
+| Investigate (cited hypotheses) | 6 | 5.3 s | 1.9–6.5 s |
+| Narrate the generated test | 6 | 3.5 s | 2.5–7.3 s |
+
+**Gemini Nano on the device** (`eval/nano/`, Chrome 157 on the author's laptop, 16 GB RAM, `ONLY_ON_DEVICE` through Firebase AI Logic, run from `apps/console/nano.html`). The 5 planted capsules, 3 calls each, in three rounds as we fixed what each round showed. All 45 calls reported `on_device`. Scores below are from [`eval/nano/rescore.ts`](eval/nano/rescore.ts), which re-checks the saved outputs without calling a model:
+
+| Round | What changed | Actions in the steps | Repeat click right | Failure class right |
+|---|---|---|---|---|
+| 1 | — | 48/78 | 11/15 | 10/15 |
+| 2 | the prompt lines carry control labels and typed-into fields | 76/78 | 9/15 | 9/15 |
+| 3 | the prompt lines state "again +82ms"; explicit wording rules | 78/78 | 8/15 | 4/15 |
+| 3, after the grounding checks | code checks repeats and sets the class | **78/78** | **15/15** | **15/15** |
+
+- Nano reliably lists what the person did. It does not reliably follow rules about facts: in round 3 it claimed a repeated click that never happened in 6 of 15 answers, wrote "820 ms" for 82 ms once, and ignored the class rule. So those two facts now come from code (`packages/ai/src/ground.ts`): a "twice" step the log does not show is removed, a wrong gap is corrected, "Wait" steps are dropped, and the failure class is computed from the events. Every change is listed in the result's `corrections`, and the model's own output is kept beside it.
+- Latency in round 3: 1.2–4.4 s per call, median 3.5 s. The **first call of a session** took **273 s** in round 3 and **587 s** in round 2 while the model loaded with under 2 GB of RAM free. Expect the first report after a browser start to be slow on a busy 16 GB machine.
+- The scoring is a keyword check against the scripted actions; the raw steps are in the result files to read.
 
 ## Real open-source bug
 
@@ -130,11 +151,11 @@ The demo shop's bugs are **planted** on purpose to generate real browser events;
 - HTTP-status signatures replay the status themselves (see the eval miss above).
 - Apps that need a login: pass `--storage-state auth.json` (a Playwright storage state) to `bugprint repro`.
 - AI hypotheses can be wrong. They can only cite measured facts, and the UI drops ones that cite anything else, but the mechanism they propose is still a hypothesis.
-- Gemini Nano: Chrome desktop 139+ with the flag below, ~9,216-token input limit (the interpreter compresses the run to 150 events / 12,000 characters), single-turn only.
+- Gemini Nano: Chrome desktop with the Prompt API (built in as of Chrome 157), ~9,216-token input limit (the interpreter compresses the run to 150 events / 12,000 characters), single-turn only. The first call after a browser start can take minutes on a machine short of RAM (see above).
 
 ## Setup from a clean clone
 
-Requirements: Node 22+ (tested on 24), pnpm 9, Java 17+ (Firestore emulator for rules tests), Chrome desktop 139+.
+Requirements: Node 22+ (tested on 24), pnpm 9, Java 17+ (Firestore emulator for rules tests), Chrome desktop (Nano measured on 157).
 
 ```
 pnpm install
@@ -149,9 +170,9 @@ pnpm bugprint repro <capsule.json> --base-url http://localhost:5173 --runs 5
 pnpm build:hosting && npx firebase deploy
 ```
 
-Firebase project: enable **AI Logic** (Gemini Developer API), **Authentication** (Google provider), **Firestore**, **Remote Config** (optional; defaults are in code) and **App Check** with reCAPTCHA Enterprise (put the site key in `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`; register the debug token printed in the browser console for local dev). For reporter uploads, copy the workspace id and ingest key from the console (signed in → *Reporter setup*) into `.env`.
+Firebase project: enable **AI Logic** (Gemini Developer API), **Authentication** (Google provider), **Firestore**, **Remote Config** (optional; defaults are in code) and **App Check** with reCAPTCHA Enterprise (put the site key in `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`; for local dev, register a debug token under App Check → *Manage debug tokens* and put it in `VITE_APPCHECK_DEBUG_TOKEN`; never commit it). For reporter uploads, copy the workspace id and ingest key from the console (signed in → *Reporter setup*) into `.env`.
 
-**Gemini Nano in Chrome:** enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart Chrome, check the model at `chrome://on-device-internals`. Open the shop, reproduce a bug, click **Report a bug**: the steps carry an *On-device AI* badge when Nano ran, or *Steps generated from events* when it is unavailable (no cloud call is made in that case).
+**Gemini Nano in Chrome:** in Chrome 157 the Prompt API is built in. The model (about 4 GB) downloads on first use; to check it, open `chrome://on-device-internals` (if it says debugging pages are disabled, turn on *Enable internal debugging pages* at `chrome://chrome-urls`), or run `await LanguageModel.availability()` in the DevTools console. Chrome does not run the on-device model in automation-controlled browsers, so the Nano eval page is opened by hand. Open the shop, reproduce a bug, click **Report a bug**: the steps carry an *On-device AI* badge when Nano ran, or *Steps generated from events* when it is unavailable (no cloud call is made in that case).
 
 ## License
 

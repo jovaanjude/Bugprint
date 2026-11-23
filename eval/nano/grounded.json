@@ -1,0 +1,56 @@
+{
+  "note": "Saved on-device outputs re-scored without calling a model; see rescore.ts",
+  "runs": [
+    {
+      "label": "run 1: before the input fixes",
+      "file": "results-before-prompt-fix.json",
+      "runs": 15,
+      "actions": 78,
+      "raw": {
+        "coverage": 48,
+        "repeatCorrect": 11,
+        "classCorrect": 10
+      },
+      "grounded": {
+        "coverage": 48,
+        "repeatCorrect": 11,
+        "classCorrect": 15
+      },
+      "corrections": 10
+    },
+    {
+      "label": "run 2: labels and inputs in the prompt",
+      "file": "results-labels-fix.json",
+      "runs": 15,
+      "actions": 78,
+      "raw": {
+        "coverage": 76,
+        "repeatCorrect": 9,
+        "classCorrect": 9
+      },
+      "grounded": {
+        "coverage": 76,
+        "repeatCorrect": 11,
+        "classCorrect": 15
+      },
+      "corrections": 19
+    },
+    {
+      "label": "run 3: \"again +Nms\" in the prompt, step and class rules",
+      "file": "results.json",
+      "runs": 15,
+      "actions": 78,
+      "raw": {
+        "coverage": 78,
+        "repeatCorrect": 8,
+        "classCorrect": 4
+      },
+      "grounded": {
+        "coverage": 78,
+        "repeatCorrect": 15,
+        "classCorrect": 15
+      },
+      "corrections": 19
+    }
+  ]
+}
