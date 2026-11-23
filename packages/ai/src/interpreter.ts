@@ -23,11 +23,14 @@ export function buildInterpreterPrompt(events: BugprintEvent[], maxEvents = 150)
   const lines = compressEvents(events, { maxEvents }).map(formatLine).join('\n');
   return [
     'You turn a browser event log into a bug report for a developer.',
-    'Each line is: number, time since start, event signature. "click:[data-testid=X]" is a click on control X;',
-    '"req:METHOD path:2xx" is a network request and its status class; "mark:" lines are app milestones;',
-    '"stuck:" means the app stayed in that state with no progress.',
+    'Each line is: number, time since start, event signature. "click:[data-testid=X] ("Label")" is a click on the control',
+    'whose visible label is Label; "input:..." means the person typed into that field (the value is not recorded);',
+    '"nav:" is a page the person opened; "req:METHOD path:2xx" is a network request and its status class;',
+    '"flow:" and "mark:" lines are app milestones; "stuck:" means the app stayed in that state with no progress.',
     'Return JSON with:',
-    '- steps: short numbered-free imperative steps a person would take to reproduce, in order, mentioning repeated clicks and their timing;',
+    '- steps: short numbered-free imperative steps a person would take to reproduce, in order. Include every click',
+    '  and every field typed into, from the first line on, naming controls by their visible label. Mention repeated',
+    '  clicks and their timing. Do not include values that are not in the log;',
     '- failureClass: one of the allowed values;',
     '- question: one question for the reporter only if something important cannot be known from the log, else "".',
     'Use only what the log shows. Do not invent values.',

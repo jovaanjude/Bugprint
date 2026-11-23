@@ -6,9 +6,10 @@ export type CompressedLine = { n: number; tMs: number; sig: string; repeat: numb
 
 /**
  * Deterministic compression for on-device prompts (Nano input is capped at 9,216 tokens and
- * hybrid mode has no count-tokens API). Keeps the window from flow start (or windowMs before the
- * last event), collapses consecutive repeats, caps the event count, then trims from the front
- * until the rendered text is under maxChars.
+ * hybrid mode has no count-tokens API). Keeps the whole run (or windowMs before the last event):
+ * the steps that lead into a flow matter for reproduction, so flow markers do not cut the window.
+ * Collapses consecutive repeats, adds the control's visible label to clicks and inputs, caps the
+ * event count, then trims from the front until the rendered text is under maxChars.
  */
 export function compressEvents(events: BugprintEvent[], opts: CompressOptions = {}): CompressedLine[] {
   const maxEvents = opts.maxEvents ?? 150;
@@ -16,8 +17,7 @@ export function compressEvents(events: BugprintEvent[], opts: CompressOptions = 
   const windowMs = opts.windowMs ?? 60_000;
   if (events.length === 0) return [];
   const last = events[events.length - 1]!.t;
-  const flowStart = [...events].reverse().find((e) => e.type === 'flow')?.t;
-  const from = Math.max(flowStart ?? -Infinity, last - windowMs);
+  const from = last - windowMs;
   const inWindow = events.filter((e) => e.t >= from);
   const t0 = inWindow[0]?.t ?? last;
 
@@ -32,6 +32,9 @@ export function compressEvents(events: BugprintEvent[], opts: CompressOptions = 
     }
     let extra: string | undefined;
     if (e.type === 'request') extra = e.end !== undefined ? `${Math.round(e.end - e.t)}ms` : 'no response';
+    else if ((e.type === 'click' || e.type === 'input' || e.type === 'submit') && e.selectors.name && e.selectors.testid) {
+      extra = `"${e.selectors.name.slice(0, 60)}"`;
+    }
     lines.push({ n: 0, tMs: Math.round(e.t - t0), sig, repeat: 1, extra });
   }
   let kept = lines.slice(-maxEvents);

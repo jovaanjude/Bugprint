@@ -20,6 +20,12 @@ export function templateSteps(events: BugprintEvent[]): string[] {
         lastClick = { target, t: e.t };
         break;
       }
+      case 'input': {
+        // Never the value (it is not captured): only which field was filled in.
+        const step = `Typed into ${e.selectors.name ? `"${e.selectors.name}"` : describeTarget(e.selectors)}`;
+        if (steps[steps.length - 1] !== step) steps.push(step);
+        break;
+      }
       case 'request':
         if (e.status === undefined) steps.push(`${e.method} ${e.path} never returned`);
         else if (e.status >= 400 || e.status === 0) steps.push(`${e.method} ${e.path} returned ${e.status || 'a network error'}`);

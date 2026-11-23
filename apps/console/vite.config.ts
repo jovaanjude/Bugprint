@@ -18,8 +18,8 @@ function evalResults(): Plugin {
         req.on('end', () => {
           try {
             JSON.parse(body);
-            mkdirSync(resolve(__dirname, `../../eval/${name}`), { recursive: true });
-            writeFileSync(resolve(__dirname, `../../eval/${name}/results.json`), body);
+            mkdirSync(resolve(import.meta.dirname, `../../eval/${name}`), { recursive: true });
+            writeFileSync(resolve(import.meta.dirname, `../../eval/${name}/results.json`), body);
             res.statusCode = 200;
           } catch { res.statusCode = 400; }
           res.end();
