@@ -352,9 +352,12 @@ class Bugprint {
 
   private listenDom() {
     const opts = { capture: true };
+    // The reporter panel lives in a shadow root; its own clicks and keys are not part of the user's run.
+    const own = (e: Event) => e.composedPath().some((n) => n instanceof Element && n.hasAttribute('data-bugprint-reporter'));
     document.addEventListener(
       'click',
       (e) => {
+        if (own(e)) return;
         const el = interactiveAncestor(e.target);
         if (el) this.push({ type: 'click', selectors: selectorsFor(el) });
       },
@@ -364,6 +367,7 @@ class Bugprint {
     document.addEventListener(
       'change',
       (e) => {
+        if (own(e)) return;
         const el = e.target;
         if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return;
         const inputType = el instanceof HTMLInputElement ? el.type : el.tagName.toLowerCase();
@@ -372,11 +376,11 @@ class Bugprint {
       },
       opts,
     );
-    document.addEventListener('submit', (e) => e.target instanceof Element && this.push({ type: 'submit', selectors: selectorsFor(e.target) }), opts);
+    document.addEventListener('submit', (e) => !own(e) && e.target instanceof Element && this.push({ type: 'submit', selectors: selectorsFor(e.target) }), opts);
     document.addEventListener(
       'keydown',
       (e) => {
-        if (e.key === 'Enter' && e.target instanceof Element) this.push({ type: 'key', key: 'Enter', selectors: selectorsFor(e.target) });
+        if (e.key === 'Enter' && !own(e) && e.target instanceof Element) this.push({ type: 'key', key: 'Enter', selectors: selectorsFor(e.target) });
       },
       opts,
     );

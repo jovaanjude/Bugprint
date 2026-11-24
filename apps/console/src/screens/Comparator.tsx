@@ -43,6 +43,19 @@ export function Comparator({ capsule, initialFact }: { capsule: Capsule; initial
     return () => clearTimeout(t);
   }, [reduce, capsule.id]);
 
+  // Once the lanes have aligned, bring the fact opened from an evidence chip (or else the first
+  // divergence) into view if it is below the fold.
+  useEffect(() => {
+    if (!pulsed) return;
+    const f = initialFact ? analysis.facts.find((x) => x.id === initialFact) : undefined;
+    const target = f?.failing[0] ?? f?.baseline[0];
+    const el = target
+      ? document.querySelector(`[data-event-id="${CSS.escape(target)}"]`)
+      : document.querySelector('[data-testid="divergence-marker"]');
+    const r = el?.getBoundingClientRect();
+    if (el && r && (r.top < 0 || r.bottom > window.innerHeight)) el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  }, [pulsed, initialFact, analysis, reduce]);
+
   const baseline = capsule.baseline;
   const failing = capsule.failing;
   const layout = useMemo(() => alignedLayout(capsule, analysis), [capsule, analysis]);

@@ -25,6 +25,19 @@ describe('capture', () => {
     expect(JSON.stringify(bugprint.events())).not.toContain('secret@x.com');
   });
 
+  it('ignores clicks inside its own reporter panel (shadow root)', () => {
+    const host = document.createElement('div');
+    host.setAttribute('data-bugprint-reporter', '');
+    const btn = document.createElement('button');
+    btn.textContent = 'Download';
+    host.attachShadow({ mode: 'open' }).append(btn);
+    document.body.append(host);
+    const before = bugprint.events().length;
+    btn.click();
+    expect(bugprint.events().length).toBe(before);
+    host.remove();
+  });
+
   it('records bodies only for allowlisted endpoints', async () => {
     await fetch('/api/other', { method: 'POST', body: '{"x":1}' });
     await fetch('/api/pay', { method: 'POST', body: '{"cartId":"c1"}' });
