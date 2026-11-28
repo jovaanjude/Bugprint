@@ -5,7 +5,9 @@ import { createDeviceInterpreter, DEFAULT_CONFIG, firebaseConfigFromEnv, getBugp
 
 const env = import.meta.env as Record<string, string | undefined>;
 const firebaseConfig = firebaseConfigFromEnv(env);
-const reporter: ReporterOptions = { button: true };
+// The demo shop waits up to 90 s for Gemini Nano (the SDK default is 25 s): on a busy 16 GB laptop the
+// first on-device call can take longer, and the demo should show Nano rather than the template fallback.
+const reporter: ReporterOptions = { button: true, interpretTimeoutMs: 90_000 };
 let config = DEFAULT_CONFIG;
 if (firebaseConfig) {
   const { app, ai } = getBugprintAI(firebaseConfig);
