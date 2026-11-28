@@ -27,7 +27,23 @@ describe('groundSteps (seen in eval/nano/results.json)', () => {
   it('drops wait steps and leaves correct output untouched', () => {
     expect(groundSteps(['Click Pay $14.99', 'Wait', 'Wait'], []).steps).toEqual(['Click Pay $14.99']);
     const ok = ['Type into the Card number field', 'Click Pay $14.99 twice, 82 ms apart'];
-    expect(groundSteps(ok, repeats)).toEqual({ steps: ok, corrections: [] });
+    expect(groundSteps(ok, repeats)).toEqual({ steps: ok, corrections: [], junk: 0 });
+  });
+});
+
+describe('groundSteps on live Chrome outputs (2026-11-28)', () => {
+  it('removes copied log syntax and keeps the real clicks by label', () => {
+    const live = ["Click 'nav:'", "Click 'flow:shop'", "Click 'req:POST /api/session'", "Click 'req:GET /api/products'", "Click '#root > div'",
+      `Click '[data-testid=add-1] "Add to cart"'`, "Click 'req:POST /api/cart/items'", "Click 'state:cart'", "Click 'outcome:success:item_added'",
+      `Click '[data-testid=cart-link] "Cart (1)"'`, "Click 'nav:/#/cart'", "Click 'flow:cart'"];
+    const r = groundSteps(live, []);
+    expect(r.steps).toEqual(['Click "Add to cart"', 'Click "Cart (1)"']);
+    expect(r.junk).toBe(10);
+  });
+
+  it('reads "N ms apart" as the repeated click and merges it', () => {
+    const r = groundSteps(['Click Checkout', 'Click Pay $14.99', 'Click Pay $14.99, 137 ms apart'], [{ label: 'pay $14.99', ms: 137 }]);
+    expect(r.steps).toEqual(['Click Checkout', 'Click Pay $14.99 twice, 137 ms apart']);
   });
 });
 

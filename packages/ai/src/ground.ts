@@ -7,6 +7,8 @@ import type { FailureClass } from './schemas';
  * at two facts the log already settles: whether a control was clicked twice (and how far apart), and
  * the failure class. Those come from code; steps that contradict the log are removed or corrected,
  * and every change is recorded in `corrections` so nothing is silently rewritten.
+ * Seen live later in Chrome: Nano sometimes copies log syntax as steps ("Click 'req:POST /api/session'");
+ * such steps are removed and counted as `junk` so the caller can reject a mostly-junk answer.
  */
 
 /** Deterministic failure class: the same order the prompt describes. */
@@ -30,20 +32,34 @@ export function fastRepeats(events: BugprintEvent[]): FastRepeat[] {
   return out;
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim();
-const REPEAT = /\b(twice|again|double|two times)\b/i;
+const norm = (s: string) => s.toLowerCase().replace(/"/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim();
+const REPEAT_WORD = /\b(twice|again|double|two times)\b/i;
+const REPEAT = /\b(twice|again|double|two times)\b|\d[\d,]*\s*ms apart/i;
+/** Log syntax copied into a step instead of an action. */
+const LOG_TOKEN = /\b(nav|flow|req|state|outcome|mark|stuck|error):|\blongtask\b|#root\b|nth-of-type|\bdiv\s*>/i;
+/** `Click '[data-testid=add-1] "Add to cart"'` → `Click "Add to cart"`. */
+const TESTID_LABEL = /'?\[data-testid=[^\]]*\]\s*("[^"]+")'?/g;
 
-export function groundSteps(steps: string[], repeats: FastRepeat[]): { steps: string[]; corrections: string[] } {
+export type Grounded = { steps: string[]; corrections: string[]; /** steps removed as copied log syntax */ junk: number };
+
+export function groundSteps(steps: string[], repeats: FastRepeat[]): Grounded {
   const corrections: string[] = [];
   const kept: string[] = [];
+  let junk = 0;
   for (const raw of steps) {
-    let step = raw;
+    let step = raw.replace(TESTID_LABEL, '$1');
+    if (step !== raw) corrections.push(`"${raw}" → "${step}"`);
     if (/^wait\b/i.test(step)) {
       corrections.push(`removed "${raw}" (not an action)`);
       continue;
     }
+    if (LOG_TOKEN.test(step)) {
+      junk++;
+      corrections.push(`removed "${raw}" (log syntax, not an action)`);
+      continue;
+    }
     if (REPEAT.test(step)) {
-      const r = repeats.find((x) => step.toLowerCase().includes(x.label));
+      const r = repeats.find((x) => step.toLowerCase().replace(/"/g, '').includes(x.label));
       if (!r) {
         corrections.push(`removed "${raw}" (the log shows no repeated click)`);
         continue;
@@ -53,9 +69,15 @@ export function groundSteps(steps: string[], repeats: FastRepeat[]): { steps: st
         step = step.replace(ms[0], `${r.ms} ms`);
         corrections.push(`"${raw}": the log says ${r.ms} ms`);
       }
+      const head = step.split(/,?\s+(?:twice|again)\b|,?\s+\d[\d,]*\s*ms apart/i)[0]!.trim();
+      // "Click X, 137 ms apart" is the second click: say "twice".
+      if (!REPEAT_WORD.test(step)) {
+        const before = step;
+        step = `${head} twice, ${r.ms} ms apart`;
+        corrections.push(`"${before}" → "${step}"`);
+      }
       // "Click X" followed by "Click X twice" describes two clicks, not three.
-      const before = norm(step.split(/\s+(?:twice|again)\b/i)[0]!);
-      if (kept.length && norm(kept[kept.length - 1]!) === before) {
+      if (kept.length && norm(kept[kept.length - 1]!) === norm(head)) {
         corrections.push(`merged "${kept[kept.length - 1]}" into "${step}"`);
         kept.pop();
       }
@@ -66,5 +88,5 @@ export function groundSteps(steps: string[], repeats: FastRepeat[]): { steps: st
     }
     kept.push(step);
   }
-  return { steps: kept, corrections };
+  return { steps: kept, corrections, junk };
 }

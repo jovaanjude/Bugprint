@@ -81,6 +81,7 @@ function fallback(events: BugprintEvent[], reason: string, startedAt: number, pr
 export async function interpretIncident(model: GenerativeModel, events: BugprintEvent[], maxEvents = 150): Promise<InterpreterResult> {
   const startedAt = performance.now();
   const prompt = buildInterpreterPrompt(events, maxEvents);
+  let lastReason = 'on-device output failed validation twice';
   for (let attempt = 0; attempt < 2; attempt++) {
     let text: string;
     let sdkInferenceSource: string | undefined;
@@ -101,6 +102,11 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
       const failureClass = classifyFailure(events);
       const corrections = [...grounded.corrections];
       if (parsed.failureClass !== failureClass) corrections.push(`failure class set from the log: ${failureClass} (model said ${parsed.failureClass})`);
+      // Mostly copied log syntax (seen live in Chrome): not a usable answer. Try again, then templates.
+      if (grounded.junk * 2 > parsed.steps.length) {
+        lastReason = `on-device output was mostly log syntax (${grounded.junk} of ${parsed.steps.length} steps)`;
+        continue;
+      }
       if (grounded.steps.length > 0) {
         return {
           steps: grounded.steps,
@@ -117,7 +123,7 @@ export async function interpretIncident(model: GenerativeModel, events: Bugprint
       }
     }
   }
-  return fallback(events, 'on-device output failed validation twice', startedAt, prompt.length);
+  return fallback(events, lastReason, startedAt, prompt.length);
 }
 
 /**
