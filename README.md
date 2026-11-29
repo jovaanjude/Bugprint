@@ -6,7 +6,7 @@ BUGPRINT captures a web app bug as a privacy-safe capsule, lines the failing run
 
 A web app for **Chrome**. Apache-2.0 licensed.
 
-- Hosted demo: _added after deploy_ (console at `/`, demo shop with planted bugs at `/shop/`)
+- Hosted demo: **https://bugprint-ee419.web.app** (console) · **https://bugprint-ee419.web.app/shop/** (demo shop with planted bugs; its API runs in a Service Worker)
 - Comparator GIF: _added with the demo video_
 
 ## The problem
