@@ -15,4 +15,3 @@ dist/
 eval/runs/
 eval/real-bug/auth.json
 eval/nano/*.png
-eval/video/out/
