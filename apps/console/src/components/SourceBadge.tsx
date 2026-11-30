@@ -1,4 +1,4 @@
-/** Where an AI result ran, exactly as the SDK reported it (docs hard rule 5). */
+/** Where an AI result ran, exactly as the SDK reported it. */
 export function SourceBadge(props: { source: 'device' | 'cloud' | 'unreported' | 'template'; reduced?: boolean; latencyMs?: number; model?: string; sdk?: string }) {
   const { source } = props;
   const cls =

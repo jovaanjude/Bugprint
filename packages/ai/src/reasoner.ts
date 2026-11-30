@@ -1,5 +1,5 @@
 /**
- * Cross-Execution Reasoner (docs/ARCHITECTURE.md, "Hybrid AI routing").
+ * Cross-Execution Reasoner.
  * Input: the APPROVED capsule's facts and a compact diff. Output: ranked hypotheses that must cite fact
  * IDs produced by the analysis engine; hypotheses citing unknown IDs are dropped and counted.
  *   online  -> PREFER_IN_CLOUD, full prompt (facts + compact diff)

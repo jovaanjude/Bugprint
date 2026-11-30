@@ -1,5 +1,5 @@
 /**
- * Scripted runs of the PLANTED demo-shop scenarios (docs/SCENARIOS.md). Each scenario has a failing
+ * Scripted runs of the PLANTED demo-shop scenarios. Each scenario has a failing
  * script and a successful script of the same flow. Used by the capsule check now and by `pnpm eval` later.
  */
 import { expect, type Page } from '@playwright/test';
@@ -40,7 +40,7 @@ export type Scenario = {
   flow: string;
   expectedSignature: FailureSignature['kind'];
   expectedSignatureDetail?: Record<string, unknown>;
-  /** The expected first divergence (docs/SCENARIOS.md): fact type and text fragments. */
+  /** The expected first divergence: fact type and text fragments. */
   expectedDivergence: { type: string; includes: string[] };
   fail(page: Page): Promise<void>;
   succeed(page: Page): Promise<void>;

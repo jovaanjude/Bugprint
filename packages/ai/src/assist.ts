@@ -1,5 +1,5 @@
 /**
- * Two smaller AI tasks (docs/ARCHITECTURE.md, "Hybrid AI routing"):
+ * Two smaller AI tasks:
  *   Console triage   — title + failure class for the incident list.  PREFER_ON_DEVICE (cloud fallback).
  *   Test narration   — header text + suggested regression assertion. PREFER_IN_CLOUD (device fallback).
  * Inputs are already-approved, redacted capsule data. Outputs are validated by code: the triage class must

@@ -27,7 +27,7 @@ beforeEach(() => {
   created.length = 0;
 });
 
-describe('Incident Interpreter routing (hard rule 4)', () => {
+describe('Incident Interpreter routing (raw data stays on device)', () => {
   it('only ever creates an ONLY_ON_DEVICE model', () => {
     makeInterpreterModel({} as never);
     expect(created.map((c) => c.mode)).toEqual(['only_on_device']);

@@ -1,5 +1,5 @@
 /**
- * Remote Config (docs/ARCHITECTURE.md, "Firebase"): model names, thresholds and limits, with in-code
+ * Remote Config: model names, thresholds and limits, with in-code
  * defaults so everything works before a template exists. Changing a value in the Firebase console takes
  * effect on the next fetch, without a redeploy.
  *

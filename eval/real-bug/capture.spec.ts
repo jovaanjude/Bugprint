@@ -1,6 +1,6 @@
 /**
  * Real open-source bug: vendurehq/vendure#5707 — double-clicking Create in the dashboard creates the
- * entity twice. Requires the Vendure dev server (see eval/real-bug/README.md).
+ * entity twice. Requires the Vendure dev server (see the README, "Real open-source bug").
  *
  * Plays the reporter: logs in, creates one collection normally (the successful run), then on a fresh
  * New Collection page double-clicks Create (the failing run), and saves the capsule BUGPRINT builds.

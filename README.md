@@ -41,7 +41,7 @@ Every model call goes through Firebase AI Logic (`firebase/ai`, JS SDK 13.4). Th
 | Cross-Execution Reasoner: ranked hypotheses citing facts | approved facts + compact diff | `PREFER_IN_CLOUD` | needs the larger model and context | offline: `ONLY_ON_DEVICE` with the facts only, labelled "device, reduced context" | `packages/ai/src/reasoner.ts` |
 | Test narration + suggested regression assertion | generated test + facts | `PREFER_IN_CLOUD` | quality of explanation | on device | `packages/ai/src/assist.ts` (`narrateTest`) |
 
-All four return JSON and are validated at runtime (cloud: `responseSchema`; device triage: `responseConstraint`; the reporter-panel interpreter asks for JSON in the prompt without a constraint, because constrained output was far slower in Chrome 158, see `docs/DECISIONS.md`): unknown failure classes are rejected; hypotheses citing fact IDs the engine did not produce are dropped; a suggested regression assertion must name an outcome or mark that exists in the successful run. AI interprets evidence; code produces it.
+All four return JSON and are validated at runtime (cloud: `responseSchema`; device triage: `responseConstraint`; the reporter-panel interpreter asks for JSON in the prompt without a constraint, because constrained output was far slower in Chrome 158): unknown failure classes are rejected; hypotheses citing fact IDs the engine did not produce are dropped; a suggested regression assertion must name an outcome or mark that exists in the successful run. AI interprets evidence; code produces it.
 
 Other Firebase services: **Auth** (Google sign-in for the console), **Firestore** (workspaces, incidents, chunked gzip capsules; members-only rules plus a create-only ingest key for reporters; `firestore.rules`, tested in the emulator), **Remote Config** (cloud model, match threshold, alignment costs, compression limit, buffer size; `packages/ai/src/config.ts`), **App Check** (reCAPTCHA Enterprise; debug token only in local dev), **Hosting** (console and demo shop).
 
@@ -130,7 +130,7 @@ eval/            scenario runner, redaction corpus, results
 | bug present | **REPRODUCED 3/3**, then **5/5** |
 | with the fix the issue describes (applied by us, not upstream) | **NOT REPRODUCED 0/3**; regression test **PASSED 3/3** |
 
-Full write-up, the capsule and both patches: [`eval/real-bug/`](eval/real-bug/README.md). The study also exposed a generator bug, now fixed and tested.
+Full write-up, the capsule and both patches: [`eval/real-bug/`](eval/real-bug/). The study also exposed a generator bug, now fixed and tested.
 
 ## Planted demo scenarios
 

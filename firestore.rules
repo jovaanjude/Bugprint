@@ -1,5 +1,5 @@
 rules_version = '2';
-// Members-only workspaces (docs/ARCHITECTURE.md, "Firebase").
+// Members-only workspaces.
 // Reporters (not signed in) may only CREATE incidents and capsule chunks, carrying the workspace's
 // ingest key; they can never read, update or delete. App Check adds the abuse protection in production.
 service cloud.firestore {

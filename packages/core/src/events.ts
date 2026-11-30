@@ -1,4 +1,4 @@
-/** Captured event model. Every field here is allowed by the capture table in docs/ARCHITECTURE.md. */
+/** Captured event model. Every field here is on the capture allowlist; nothing else is recorded. */
 
 export type Selectors = {
   testid?: string;

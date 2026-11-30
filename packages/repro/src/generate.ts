@@ -1,5 +1,5 @@
 /**
- * Repro generator (docs/ARCHITECTURE.md, "Repro generator"). Deterministic: the code structure is a
+ * Repro generator. Deterministic: the code structure is a
  * template filled from the capsule. AI may only supply the header narration and the suggested
  * regression assertion text, both labelled. Browser-safe (no Node imports) so the console can show it.
  */

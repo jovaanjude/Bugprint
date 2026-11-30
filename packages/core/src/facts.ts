@@ -1,5 +1,5 @@
 /**
- * Divergence facts (docs/ARCHITECTURE.md, "Alignment and divergence"). Deterministic code produces the
+ * Divergence facts. Deterministic code produces the
  * evidence; AI may only cite these fact IDs.
  */
 import { alignable, alignEvents, DEFAULT_ALIGN_COSTS, type AlignCosts } from './align';

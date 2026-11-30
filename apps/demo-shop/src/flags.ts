@@ -1,5 +1,5 @@
 /**
- * PLANTED bug switches (docs/SCENARIOS.md).
+ * PLANTED bug switches.
  *   ?bug=N    turn on the server condition for scenario N (2-5). Scenario 1 needs none: it depends on
  *             the user double-clicking Pay.
  *   ?fixed=1  apply the client fix for every scenario (used for regression mode).

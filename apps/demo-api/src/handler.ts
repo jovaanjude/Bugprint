@@ -9,7 +9,7 @@
  *   4  POST /api/price takes 1.5 s (instead of 120 ms)
  *   5  POST /api/pay takes 12 s (instead of 400 ms)
  * Scenario 1 needs no server condition: the 409 for a concurrent payment is ordinary behaviour.
- * The client-side halves of each planted bug live in apps/demo-shop. See docs/SCENARIOS.md.
+ * The client-side halves of each planted bug live in apps/demo-shop.
  */
 
 export type ApiRequest = { method: string; path: string; headers: Record<string, string | undefined>; body?: unknown };

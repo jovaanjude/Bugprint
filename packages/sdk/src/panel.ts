@@ -1,5 +1,5 @@
 /**
- * Reporter panel (docs/DESIGN.md, "Reporter panel"). Framework-free DOM in a shadow root.
+ * Reporter panel. Framework-free DOM in a shadow root.
  * Flow: what happened (on-device steps or templates) -> what will be shared (redaction report, matched
  * run, the exact capsule) -> Approve & share. Nothing is uploaded before Approve.
  */

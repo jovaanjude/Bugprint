@@ -1,5 +1,5 @@
 /**
- * Firestore workspace (docs/ARCHITECTURE.md, "Firebase"):
+ * Firestore workspace:
  *   workspaces/{wid}                                 { name, ownerUid, memberUids[] }
  *   workspaces/{wid}/incidents/{iid}                 Incident
  *   workspaces/{wid}/incidents/{iid}/capsule/{n}     { i, n, data }  capsule JSON, gzip + base64, chunks < 900 KB

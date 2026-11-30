@@ -4,8 +4,8 @@ import { parseInterpretation, type Interpretation } from './schemas';
 import { classifyFailure, fastRepeats, groundSteps } from './ground';
 
 /**
- * Incident Interpreter (reporter panel). Input is built from the raw, not-yet-approved run, so per
- * hard rule 4 it may only run ONLY_ON_DEVICE. If the on-device model is unavailable or returns
+ * Incident Interpreter (reporter panel). Input is built from the raw, not-yet-approved run, so by
+ * design it may only run ONLY_ON_DEVICE. If the on-device model is unavailable or returns
  * invalid output, it falls back to deterministic template steps. There is no cloud path here.
  */
 
@@ -53,7 +53,7 @@ export function buildInterpreterPrompt(events: BugprintEvent[], maxEvents = 150)
 
 /**
  * No `responseConstraint`: measured live in Chrome 158 with the panel's exact prompt, constrained
- * output took 236 s and unconstrained 4.3 s, with equally usable steps (docs/DECISIONS.md). The
+ * output took 236 s and unconstrained 4.3 s, with equally usable steps. The
  * prompt asks for JSON; parseInterpretation strips a ```json fence and validates against
  * interpretationSchema, and groundSteps checks the steps against the log.
  */

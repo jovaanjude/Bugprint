@@ -2,7 +2,7 @@ import { compressEvents, type BugprintEvent } from '@bugprint/core';
 import type { FailureClass } from './schemas';
 
 /**
- * Grounding checks on the on-device Interpreter's output (hard rule 2: code produces evidence).
+ * Grounding checks on the on-device Interpreter's output: code produces the evidence.
  * The three Nano measurements in eval/nano/ showed Gemini Nano lists the steps well but is unreliable
  * at two facts the log already settles: whether a control was clicked twice (and how far apart), and
  * the failure class. Those come from code; steps that contradict the log are removed or corrected,

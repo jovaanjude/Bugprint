@@ -1,6 +1,5 @@
 /**
- * Flow matching: find the successful run to compare a failing run against
- * (docs/ARCHITECTURE.md, "Flow matching").
+ * Flow matching: find the successful run to compare a failing run against.
  */
 import type { BugprintEvent } from './events';
 import type { BaselineRun } from './capsule';

@@ -1,5 +1,5 @@
 /**
- * Deterministic redaction (docs/ARCHITECTURE.md, "Redaction"). Runs in the capturing browser before a
+ * Deterministic redaction. Runs in the capturing browser before a
  * capsule is stored, shown, sent to any model, or shared. Never delegated to an LLM.
  *
  * 1. Headers are never captured (SDK), so there is nothing to drop here.
