@@ -1,6 +1,6 @@
 import { getGenerativeModel, InferenceMode, InferenceSource, type AI, type GenerativeModel } from 'firebase/ai';
 import { compressEvents, formatLine, templateSteps, type BugprintEvent } from '@bugprint/core';
-import { interpretationSchema, parseInterpretation, type Interpretation } from './schemas';
+import { parseInterpretation, type Interpretation } from './schemas';
 import { classifyFailure, fastRepeats, groundSteps } from './ground';
 
 /**
@@ -51,13 +51,14 @@ export function buildInterpreterPrompt(events: BugprintEvent[], maxEvents = 150)
   ].join('\n');
 }
 
+/**
+ * No `responseConstraint`: measured live in Chrome 158 with the panel's exact prompt, constrained
+ * output took 236 s and unconstrained 4.3 s, with equally usable steps (docs/DECISIONS.md). The
+ * prompt asks for JSON; parseInterpretation strips a ```json fence and validates against
+ * interpretationSchema, and groundSteps checks the steps against the log.
+ */
 export function makeInterpreterModel(ai: AI): GenerativeModel {
-  return getGenerativeModel(ai, {
-    mode: INTERPRETER_MODE,
-    onDeviceParams: {
-      promptOptions: { responseConstraint: interpretationSchema as unknown as object },
-    },
-  } as Parameters<typeof getGenerativeModel>[1]);
+  return getGenerativeModel(ai, { mode: INTERPRETER_MODE } as Parameters<typeof getGenerativeModel>[1]);
 }
 
 /** Start the on-device model download. Call from a user gesture. */

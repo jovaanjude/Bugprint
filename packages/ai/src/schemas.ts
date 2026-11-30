@@ -22,10 +22,16 @@ export const interpretationSchema = {
   additionalProperties: false,
 } as const;
 
+/** Unconstrained on-device answers often wrap JSON in a ```json fence (seen live in Chrome 158). */
+export function stripJsonFence(text: string): string {
+  const m = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(text);
+  return (m ? m[1]! : text).trim();
+}
+
 export function parseInterpretation(text: string): Interpretation | null {
   let v: unknown;
   try {
-    v = JSON.parse(text);
+    v = JSON.parse(stripJsonFence(text));
   } catch {
     return null;
   }

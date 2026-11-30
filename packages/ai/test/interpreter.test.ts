@@ -63,3 +63,10 @@ describe('Incident Interpreter routing (hard rule 4)', () => {
     expect(r.source).toBe('template');
   });
 });
+
+describe('parseInterpretation', () => {
+  it('accepts JSON wrapped in a ```json fence (unconstrained Nano output)', async () => {
+    const { parseInterpretation } = await import('../src/schemas');
+    expect(parseInterpretation('```json\n{"steps":["Click Pay"],"failureClass":"stuck-ui","question":""}\n```')?.steps).toEqual(['Click Pay']);
+  });
+});
